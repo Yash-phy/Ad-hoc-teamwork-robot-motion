@@ -1,0 +1,66 @@
+sanity: step counts identical to Step 4 run -> OK
+
+-- teammate=nearest   nu=0.0
+               p@3   p@6   p@9  identified(%)  median t90
+agent                                                    
+joint         0.73  0.85  0.86           74.0         2.0
+joint_nomask  0.73  0.85  0.87           74.0         2.0
+fixed_noise   0.73  0.85  0.86           74.0         2.0
+percep_trust  0.73  0.86  0.88           77.0         2.0
+type_only     0.73  0.85  0.86           74.0         2.0
+-- teammate=nearest   nu=0.3
+               p@3   p@6   p@9  identified(%)  median t90
+agent                                                    
+joint         0.73  0.87  0.89           78.0         3.0
+joint_nomask  0.72  0.86  0.89           79.0         3.0
+fixed_noise   0.73  0.87  0.88           77.0         3.0
+percep_trust  0.73  0.88  0.89           81.0         3.0
+type_only     0.72  0.84  0.88           80.0         3.0
+-- teammate=follower  nu=0.0
+               p@3   p@6   p@9  identified(%)  median t90
+agent                                                    
+joint         0.85  0.95  0.98           98.0         2.0
+joint_nomask  0.85  0.95  0.98           98.0         2.0
+fixed_noise   0.85  0.95  0.98           98.0         2.0
+percep_trust  0.74  0.64  0.49           83.0         2.0
+type_only     0.85  0.95  0.98           98.0         2.0
+-- teammate=follower  nu=0.3
+               p@3   p@6   p@9  identified(%)  median t90
+agent                                                    
+joint         0.83  0.96  0.98           98.0         2.0
+joint_nomask  0.83  0.96  0.98           99.0         2.0
+fixed_noise   0.82  0.96  0.98           98.0         2.0
+percep_trust  0.75  0.68  0.49           87.0         2.0
+type_only     0.69  0.56  0.34           76.0         2.0
+-- teammate=splitter  nu=0.0
+               p@3   p@6   p@9  identified(%)  median t90
+agent                                                    
+joint         0.76  0.85  0.86           75.0         2.0
+joint_nomask  0.76  0.84  0.86           75.0         2.0
+fixed_noise   0.77  0.85  0.86           75.0         2.0
+percep_trust  0.74  0.82  0.80           74.0         2.0
+type_only     0.77  0.85  0.86           75.0         2.0
+-- teammate=splitter  nu=0.3
+               p@3   p@6   p@9  identified(%)  median t90
+agent                                                    
+joint         0.76  0.85  0.87           77.0         2.0
+joint_nomask  0.76  0.86  0.88           79.0         2.0
+fixed_noise   0.76  0.84  0.87           77.0         2.0
+percep_trust  0.76  0.82  0.83           77.0         2.0
+type_only     0.73  0.75  0.76           76.0         2.0
+-- teammate=random    nu=0.0
+               p@3   p@6   p@9  identified(%)  median t90
+agent                                                    
+joint         0.88  0.99  1.00          100.0         3.0
+joint_nomask  0.88  0.99  0.99          100.0         3.0
+fixed_noise   0.88  0.99  1.00          100.0         3.0
+percep_trust  0.88  0.99  1.00          100.0         3.0
+type_only     0.88  0.99  1.00          100.0         3.0
+-- teammate=random    nu=0.3
+               p@3   p@6   p@9  identified(%)  median t90
+agent                                                    
+joint         0.86  0.99  1.00          100.0         3.0
+joint_nomask  0.86  0.98  0.99          100.0         3.0
+fixed_noise   0.86  0.99  1.00          100.0         3.0
+percep_trust  0.86  0.99  1.00          100.0         3.0
+type_only     0.88  0.99  1.00          100.0         3.0

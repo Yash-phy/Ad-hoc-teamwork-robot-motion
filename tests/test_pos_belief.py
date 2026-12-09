@@ -1,0 +1,93 @@
+import numpy as np
+
+from ahtnoise.env import (GridWorld, SlipNoise, Observer, Observation, State,
+                          STAY, RIGHT, N_ACTIONS)
+from ahtnoise.inference import PosJointBelief
+from ahtnoise.teammates import make_reactive_library
+from ahtnoise.runner import run_episode, NU_GRID
+from ahtnoise.agents import OracleAgent, JointAgent, NoiseUnawareAgent, plan
+
+
+def make_filter(nu_grid=NU_GRID, rho=0.2, size=7):
+    return PosJointBelief(make_reactive_library(), nu_grid, SlipNoise("random"), rho, size)
+
+
+def test_filter_normalised_and_localised_without_noise():
+    """nu = rho = 0: the filter must track the true position exactly."""
+    lib = make_reactive_library()
+    noise = SlipNoise("random")
+    env = GridWorld(nu=0.0, noise=noise, teammate=lib["nearest"], seed=3)
+    ob = Observer(0.0, seed=1)
+    f = make_filter(nu_grid=(0.0,), rho=0.0)
+    s = env.reset(); o = ob.initial(s); f.reset(o.robot_start)
+    rng = np.random.default_rng(0)
+    for _ in range(12):
+        cmd = int(rng.integers(N_ACTIONS))
+        s, _, done, info = env.step(cmd)
+        o2 = ob.observe(s, info["robot_realized"])
+        f.update(cmd, o, o2); o = o2
+        assert np.isclose(f.b.sum(), 1.0)
+        assert f.map_pos() == s.robot
+        if done: break
+
+
+def test_item_pickup_localises_robot():
+    f = make_filter(nu_grid=(0.3,), rho=0.5)
+    f.reset((3, 3))
+    # spread belief by hand, then observe the robot (not the mate) taking an item
+    f.b[:] = 1.0 / f.b.size
+    prev = Observation(mate=(0, 0), items=((5, 5), None, None, None), t=0)
+    nxt = Observation(mate=(0, 1), items=(None, None, None, None), t=1, perceived_real=STAY)
+    f.update(STAY, prev, nxt)
+    assert f.map_pos() == (5, 5) and f.pos_marginal()[5 * 7 + 5] > 0.999
+
+
+def test_reactive_types_entangle_position_and_type():
+    """The fix: with reactive teammates the joint belief no longer factorises
+    and noise-unaware type inference differs from joint inference."""
+    lib = make_reactive_library()
+    noise = SlipNoise("random")
+    gaps, diffs = [], []
+    for seed in range(15):
+        env = GridWorld(nu=0.3, noise=noise, teammate=lib["follower"], seed=seed)
+        ob = Observer(0.2, seed=seed + 1)
+        j = JointAgent(lib, NU_GRID, noise, 0.2, 7)
+        u = NoiseUnawareAgent(lib, 7)
+        s = env.reset(); o = ob.initial(s); j.reset(o); u.reset(o)
+        done = False
+        while not done:
+            cmd = j.act(o)
+            s, _, done, info = env.step(cmd)
+            o2 = ob.observe(s, info["robot_realized"])
+            j.update(cmd, o, o2); u.update(cmd, o, o2); o = o2
+            # dependence between position and type in the joint belief, AT EVERY
+            # STEP (an item pick-up can collapse position uncertainty to a point)
+            pt = j.f.b.sum(axis=2)
+            gaps.append(np.abs(pt - np.outer(pt.sum(1), pt.sum(0))).max())
+            pj, pu = j.f.type_posterior(), u.type_posterior()
+            diffs.append(max(abs(pj[k] - pu[k]) for k in pj))
+    assert max(gaps) > 1e-3
+    assert max(diffs) > 0.05
+
+
+def test_oracle_does_not_get_ground_truth_leak_for_others():
+    lib = make_reactive_library()
+    assert OracleAgent.needs_truth and not JointAgent.needs_truth
+    assert not NoiseUnawareAgent.needs_truth
+
+
+def test_plan_avoids_item_teammate_will_take():
+    lib = make_reactive_library()
+    # teammate is adjacent to (2,3); robot is farther -> robot should pick the other item
+    obs = Observation(mate=(2, 2), items=((2, 3), (6, 0)), t=0)
+    post = {"nearest": 1.0, "yielding": 0.0, "follower": 0.0, "random": 0.0}
+    cmd = plan((2, 5), obs, post, lib)
+    # heading to (6,0) means moving DOWN or LEFT, not LEFT toward (2,3) only
+    from ahtnoise.env import greedy_step
+    assert cmd == greedy_step((2, 5), (6, 0))
+
+
+def test_run_episode_smoke():
+    out = run_episode(lambda c: JointAgent(c.lib, NU_GRID, c.noise, c.rho, c.size),
+                      "follower", 0.2, 0.2, seed=0)
+    assert 1 <= out["steps"] <= 30 and 0 <= out["type_correct"] <= 1
