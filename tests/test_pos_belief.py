@@ -91,3 +91,65 @@ def test_run_episode_smoke():
     out = run_episode(lambda c: JointAgent(c.lib, NU_GRID, c.noise, c.rho, c.size),
                       "follower", 0.2, 0.2, seed=0)
     assert 1 <= out["steps"] <= 30 and 0 <= out["type_correct"] <= 1
+
+
+class _UniformTeammate:
+    """Non-reactive teammate with a known, position-independent policy."""
+    reactive = False
+
+    def action_probs(self, state):
+        return np.full(N_ACTIONS, 1.0 / N_ACTIONS)
+
+
+def test_joint_update_matches_independent_enumeration():
+    """Compare the filter against an explicit sum over prior states and actions.
+
+    This tiny 2x2 case independently enumerates:
+      prior(x, nu) * P(executed action | command, nu)
+                    * P(perceived action | executed action)
+                    * P(next position | current position, executed action)
+    The teammate likelihood is constant across robot states and therefore
+    cancels during normalisation.
+    """
+    from ahtnoise.env import move, obs_matrix
+
+    size = 2
+    nu_grid = (0.0, 0.5)
+    rho = 0.2
+    noise = SlipNoise("random")
+    teammate = _UniformTeammate()
+    f = PosJointBelief({"uniform": teammate}, nu_grid, noise, rho, size)
+
+    prior = np.array([
+        [[0.05, 0.10]],
+        [[0.15, 0.20]],
+        [[0.10, 0.15]],
+        [[0.10, 0.15]],
+    ], dtype=float)
+    prior /= prior.sum()
+    f.b = prior.copy()
+
+    obs_prev = Observation(mate=(0, 0), items=(None,), t=0)
+    obs_next = Observation(mate=(0, 0), items=(None,), t=1, perceived_real=RIGHT)
+    cmd = 1  # UP
+
+    expected = np.zeros_like(prior)
+    O = obs_matrix(rho)
+    for old_idx in range(size * size):
+        old_pos = (old_idx // size, old_idx % size)
+        for nu_idx, nu in enumerate(nu_grid):
+            for executed in range(N_ACTIONS):
+                new_pos = move(old_pos, executed, size)
+                new_idx = new_pos[0] * size + new_pos[1]
+                likelihood = (
+                    noise.realized_probs(cmd, nu)[executed]
+                    * O[executed, RIGHT]
+                )
+                expected[new_idx, 0, nu_idx] += (
+                    prior[old_idx, 0, nu_idx] * likelihood
+                )
+
+    expected /= expected.sum()
+    f.update(cmd, obs_prev, obs_next)
+
+    assert np.allclose(f.b, expected, rtol=1e-12, atol=1e-12)
