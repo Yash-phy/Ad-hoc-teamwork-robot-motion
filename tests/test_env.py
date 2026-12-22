@@ -103,3 +103,11 @@ def test_seed_reproducible():
             out.append(s)
         traj.append(out)
     assert traj[0] == traj[1]
+
+
+def test_maximum_random_noise_is_command_independent():
+    """At nu=1, random noise makes every executed action equally likely."""
+    noise = SlipNoise("random")
+    expected = np.full(N_ACTIONS, 1.0 / N_ACTIONS)
+    for cmd in range(N_ACTIONS):
+        assert np.allclose(noise.realized_probs(cmd, 1.0), expected)
