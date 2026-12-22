@@ -9,10 +9,10 @@ The latent state is the robot's true position (x), teammate type (	heta), and ro
 execution-noise parameter (
 u):
 
-[
+$$
 b_t(x,\theta,\nu)
 = P(x_t=x,\theta,\nu\mid h_t),
-]
+$$
 
 where (h_t) denotes the robot's observation-action history. The teammate type and
 noise parameter are treated as fixed during an episode.
@@ -32,13 +32,13 @@ position. The filter uses:
 
 The unnormalised posterior before item-based localisation is therefore
 
-[
+$$
 \tilde b_{t+1}(x',\theta,\nu)
 =
 \sum_x b_t(x,\theta,\nu)L_t(\theta\mid x)
 \sum_a P(a\mid u_t,\nu)
 P(o_t\mid a,\rho)P(x'\mid x,a).
-]
+$$
 
 This expression marginalises over the unobserved executed action and previous
 robot position. The teammate likelihood is evaluated using the previous observation
@@ -50,11 +50,11 @@ the robot's true position.
 The implementation optionally applies an additional environment-specific factor
 (M_t(x')\in\{0,1\}):
 
-[
+$$
 \tilde b^{\,\mathrm{mask}}_{t+1}(x',\theta,\nu)
 =
 M_t(x')\tilde b_{t+1}(x',\theta,\nu).
-]
+$$
 
 In this grid world, if an item disappears and the teammate was not at that item's
 cell, the robot must have collected it; the mask then restricts the robot to that
@@ -65,13 +65,13 @@ assumed available in other environments.
 
 The normalised posterior is
 
-[
+$$
 b_{t+1}(x',\theta,\nu)
 =
 \frac{\tilde b^{\,\mathrm{mask}}_{t+1}(x',\theta,\nu)}
 {\sum_{\bar x,\bar\theta,\bar\nu}
 \tilde b^{\,\mathrm{mask}}_{t+1}(\bar x,\bar\theta,\bar\nu)}.
-]
+$$
 
 When item masking is disabled, set (M_t(x')=1) for every position. If the
 normalising constant is zero, the implementation raises
