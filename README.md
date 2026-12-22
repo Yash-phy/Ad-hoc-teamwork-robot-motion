@@ -28,29 +28,55 @@ ahtnoise/
   inference/    Bayes filters (type-only; position-aware joint filter)
   agents/       oracle, joint, joint-without-item-fixes, fixed-noise, perception-trusting, type-only
   runner.py     episode runner (agent assumptions can differ from the truth)
-experiments/    run_main, step4_robustness (B, C), analyze_*, make_figure*
-tests/          66 unit tests
+experiments/    simulation, robustness, analysis, and figure-generation scripts
+tests/          76 automated tests
 results/        raw CSV results and figures
-docs/           report.pdf, findings, literature gap table, claims and limitations
+docs/           report, findings, literature gap table, claims and limitations
 ```
 
 ## Quick start
+Run from the repository root:
+
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-python -m pytest -q
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python -m pytest -v
 ```
 
-## Reproduce the results
+## Reproduce the main results
+
+The main comparison uses 100 paired episodes for each agent/teammate/noise condition.
+Run the simulation twice with the same episode count and output paths: the first file is used
+for Step 4 aggregate analysis, and the second also stores per-step belief trajectories for Step 5.
+
 ```bash
-python -m experiments.run_main 100 results/step5_main.csv   # about 2 min, main comparison + per-step belief
-python -m experiments.step4_robustness B                     # sensitivity (rho, number of items)
-python -m experiments.step4_robustness C                     # misspecification
+python -m experiments.run_main 100 results/step4_main.csv
+python -m experiments.run_main 100 results/step5_main.csv
 python -m experiments.analyze_step4
 python -m experiments.analyze_step5
 python -m experiments.make_figure4
 ```
+
+The Step 5 analysis matches episodes by (agent, teammate, noise level, seed), checks for missing
+or duplicate episodes, and verifies that all shared outcome fields agree. It does not rely on CSV
+row order.
+
+## Reproduce the robustness experiments
+
+```bash
+python -m experiments.step4_robustness B
+python -m experiments.step4_robustness C
+```
+
+These commands regenerate the sensitivity (B) and model-misspecification (C) datasets at
+`results/step4_B.csv` and `results/step4_C.csv`. The scripts use fixed seeds; the episode counts
+are 40 per condition for B and 60 per condition for C. Re-run the corresponding analyses/report
+checks after regenerating these datasets before treating regenerated numbers as verified.
+
 All randomness is seeded; every agent in a comparison sees the same seeds.
+The commands overwrite the corresponding result files. Run them from the repository root.
 `results/step3_main.csv` is from an earlier teammate set (including a type later dropped) and is kept for the record.
 
 ## Documentation
