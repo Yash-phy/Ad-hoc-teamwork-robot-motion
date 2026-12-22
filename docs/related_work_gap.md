@@ -317,3 +317,87 @@ Before a novelty statement is attempted, search and inspect primary papers on:
 5. Follow-on work citing Stone et al. (2006), CITS, GEM, and the AHT partial-observability papers.
 
 The present search is a targeted scoping search, not a systematic review. Search terms, databases, date cut-offs, inclusion criteria, and citation chaining would need to be documented for a systematic claim.
+
+
+---
+
+## Focused search: joint localization, intent-model uncertainty, and multi-robot state estimation
+
+A further targeted search examined whether robotics work combines uncertain robot localization with inference about another agent's intent or policy. The results identify useful adjacent formulations, but do not yet establish the exact three-way combination in this project.
+
+### 1. Fisac et al. — Confidence-Aware Prediction for Real-Time Collision Avoidance (2019)
+
+[The International Journal of Robotics Research, DOI: 10.1177/0278364919859436](https://doi.org/10.1177/0278364919859436)
+
+This work models a human's motion as intent-driven and maintains a Bayesian belief over a parameter \(\beta\) controlling the entropy/rationality of the robot's model of human action selection. When observed motion is poorly explained by the current model, the inferred model confidence changes. The paper couples this confidence-aware prediction with reachability-based robust planning and a bound on the robot's tracking error.
+
+**Overlap.** This is a particularly relevant precedent for online Bayesian estimation of uncertainty in another agent's behavioural model, and for coupling prediction uncertainty with robust robot motion planning.
+
+**Difference.** The latent parameter describes uncertainty in the *human action-choice model* (how predictable/rational the human is), not uncertainty in the observing robot's own command-to-executed-action channel. The tracking-error bound is used for robust planning; it is not the same as a jointly inferred self-motion noise parameter coupled to teammate type and robot position.
+
+**Implication.** We should distinguish uncertainty about the teammate's policy from uncertainty about the observer's own actuation. Both can affect action interpretation, but they are different latent variables and causal mechanisms.
+
+### 2. Wan et al. — Distributed Simultaneous Localization and Mapping for Mobile Robot Networks via Hybrid Dynamic Belief Propagation (2017)
+
+[International Journal of Distributed Sensor Networks, DOI: 10.1177/1550147717726715](https://doi.org/10.1177/1550147717726715)
+
+This work estimates robot poses and landmark positions jointly in a multi-robot network. It fuses each robot's odometry with relative robot-robot and robot-landmark distance/angle measurements, represents the joint belief using a factor graph, and performs online distributed belief propagation.
+
+**Overlap.** It is a clear precedent for joint probabilistic estimation involving multiple robot poses and odometry uncertainty. It reinforces that uncertainty in one robot's motion can be handled within a joint state-estimation problem.
+
+**Difference.** The inferred variables are robot and landmark states; the paper's stated problem is cooperative localization/SLAM, not inference of another robot's behavioural policy or teammate type. It does not establish the observer-side execution-noise-plus-teammate-type combination studied here.
+
+**Implication.** Joint localization is established. Our comparison must focus on whether and how a localization belief is coupled to a behavioural likelihood for another agent, rather than on joint state estimation alone.
+
+### 3. Jain and Argall — Recursive Bayesian Human Intent Recognition in Shared-Control Robotics (IROS 2018)
+
+[IEEE/RSJ IROS, DOI: 10.1109/IROS.2018.8593811](https://doi.org/10.1109/IROS.2018.8593811)
+
+The paper maintains a posterior over candidate human goals. Its recursive update combines goal-transition probabilities with likelihoods of multiple observations; in its action-based model, human control inputs are treated as goal-directed actions with adjustable Boltzmann rationality.
+
+**Overlap.** This is a direct precedent for Bayesian inference over another agent's intent from action evidence. The action likelihood depends on the robot configuration and candidate goal, so the state used to interpret the action matters.
+
+**Difference.** In the inspected formulation, the robot configuration is used as an input to the human-action likelihood; the paper does not establish joint inference of uncertain observer pose, observer actuation noise, and human goal. It also addresses shared-control human intent rather than ad hoc teammate-type inference.
+
+**Implication.** This paper makes the role of state uncertainty especially important to check: if the observer's pose is uncertain, an action likelihood conditioned on a single estimated configuration may be misspecified. Our project explicitly carries a position belief into the teammate likelihood.
+
+### 4. Tchuiev and Indelman — Epistemic Uncertainty-Aware Semantic Localization and Mapping for Inference and Belief Space Planning (2021; journal publication 2023)
+
+[Artificial Intelligence, DOI: 10.1016/j.artint.2023.103903](https://doi.org/10.1016/j.artint.2023.103903) · [arXiv version](https://arxiv.org/abs/2105.12359)
+
+This work maintains a joint distribution over robot and object poses and a posterior over object-class probabilities, accounting for classifier epistemic uncertainty and localization uncertainty. It develops Multi-Hybrid and Joint Lambda Pose representations and extends them to belief-space planning.
+
+**Overlap.** It is a strong precedent for coupling localization uncertainty with another latent inference quantity, rather than performing classification using a single point estimate of pose. It is relevant to the general methodological principle behind the current project: uncertainty in robot pose can affect the interpretation of observations.
+
+**Difference.** The additional latent quantity is object class and classifier uncertainty, not another agent's policy or behavioural type. The paper's focus is semantic SLAM and belief-space planning, not ad hoc teamwork or observer action-execution identification.
+
+**Implication.** We should not claim that joint localization-plus-latent-inference is novel. The specific question is what changes when the latent variable is a position-reactive teammate policy and the observer's own transition uncertainty is also estimated.
+
+### 5. Wan et al. and related multi-robot belief-space work: what it does and does not establish
+
+The multi-robot localization literature confirms that a joint belief over robot poses can be maintained using odometry and relative measurements. Other belief-space planning work studies planning under localization and model uncertainty. These are relevant foundations, but a joint belief over several physical states is not automatically a model of teammate intent. The comparison must ask whether the observation likelihood includes the other agent's policy and whether the observer's own action model is a latent, online-inferred quantity.
+
+## Updated three-factor comparison
+
+| Literature strand | Observer pose uncertainty | Other-agent intent/type belief | Observer's own execution-noise parameter inferred online |
+|---|---|---|---|
+| Multi-robot SLAM / belief propagation (e.g. Wan et al.) | Yes | Not the central inferred quantity | Odometry is used; explicit latent actuation-noise identification is not established by the cited abstract |
+| Bayesian human intent inference (Jain & Argall) | Robot configuration is used in the likelihood | Yes, goal posterior | Not established |
+| Confidence-aware human motion prediction (Fisac et al.) | Robot tracking uncertainty is considered in planning | Yes, human action-model parameter | No; the latent parameter concerns the human action model |
+| Semantic SLAM and belief-space planning (Tchuiev & Indelman) | Yes | Object class, not teammate type | No; classifier epistemic uncertainty is inferred |
+| Current project | Yes, finite discrete position belief | Yes, discrete teammate type | Yes, discrete observer-side motion-noise hypothesis |
+
+This table is a comparison of the specific formulations described in the cited sources, not an exhaustive classification of each paper's full capabilities. In particular, a general POMDP or factor-graph framework may be extensible beyond the concrete problem each paper evaluates.
+
+## What can be concluded now
+
+The literature review has identified close precedents for each component:
+
+- **Observer motion and localization uncertainty:** action/actuator-model learning and localization (Stone et al.); odometry-based joint multi-robot localization (Wan et al.).
+- **Intent or policy inference:** Bayesian goal inference (Jain and Argall); Bayesian inference over human action-model rationality (Fisac et al.); AHT teammate modelling (PLASTIC, ATPO, CITS).
+- **Joint localization and another latent inference variable:** semantic SLAM jointly estimates poses and object-class probabilities (Tchuiev and Indelman).
+- **Execution-error inference:** GEM estimates execution errors of an observed actor.
+
+The most distinctive aspect of the current testbed is therefore not any one of these ingredients. It is the explicit finite joint filtering experiment in which the observer's own commanded-versus-executed motion uncertainty is estimated alongside its position and a position-reactive teammate type, and the consequences for teammate inference and coordination are measured.
+
+Even this narrower description should remain a **candidate contribution**, not a novelty or priority claim, until the full texts and forward citations of the closest works have been checked more systematically. A particularly important unresolved search target is work that combines a belief over the observer's pose with an action likelihood for another agent while also learning the observer's own transition or actuation model.
