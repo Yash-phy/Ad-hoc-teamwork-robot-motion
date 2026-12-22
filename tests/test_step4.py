@@ -1,9 +1,10 @@
 import numpy as np
+import pytest
 
 from ahtnoise.env import State, Observation, STAY
 from ahtnoise.teammates import make_study_library, make_all_library
 from ahtnoise.agents import JointAgent, PerceptionTrustingAgent, NoiseUnawareAgent
-from ahtnoise.inference import PosJointBelief
+from ahtnoise.inference import PosJointBelief, ImpossibleObservationError
 from ahtnoise.runner import run_episode, NU_GRID
 from experiments.zoo import zoo
 
@@ -44,10 +45,16 @@ def test_perception_trusting_follows_perceived_move():
     assert a.pos == (3, 4)
 
 
-def test_assumed_noise_can_differ_from_truth():
-    out = run_episode(zoo(["joint"])["joint"], "follower", 0.3, 0.2, seed=1,
-                      env_noise_mode="stay", agent_noise_mode="random", agent_rho=0.0)
-    assert 1 <= out["steps"] <= 30
+def test_assumed_noise_mismatch_can_make_observation_impossible():
+    """A misspecified motion model can assign zero likelihood to a real observation.
+
+    This episode is intentionally expected to fail fast. The project does not
+    add a recovery model; it reports the inconsistency rather than silently
+    retaining a stale posterior.
+    """
+    with pytest.raises(ImpossibleObservationError, match="zero likelihood"):
+        run_episode(zoo(["joint"])["joint"], "follower", 0.3, 0.2, seed=1,
+                    env_noise_mode="stay", agent_noise_mode="random", agent_rho=0.0)
 
 
 def test_unseen_type_is_representable():
