@@ -50,11 +50,16 @@ def validate_dataset(frame, label, key_columns, expected_keys):
     if missing_columns:
         raise ValueError(f"{label} is missing required columns: {missing_columns}")
 
-    # Oracle episodes do not estimate nu, so their nu_mean is intentionally NaN.
-    nullable = {"nu_mean"} if label == "C" else set()
-    checked = [column for column in required if column not in nullable]
+    # Only joint filters estimate nu. Other agents intentionally leave nu_mean blank.
+    noise_estimators = {"joint", "joint_nomask"} if label == "B" else {"joint"}
+    checked = [column for column in required if column != "nu_mean"]
     if frame[checked].isna().any().any():
         raise ValueError(f"{label} contains missing values in required fields.")
+    estimator_rows = frame["agent"].isin(noise_estimators)
+    if frame.loc[estimator_rows, "nu_mean"].isna().any():
+        raise ValueError(f"{label} has missing nu_mean values for a noise-estimating agent.")
+    if frame.loc[~estimator_rows, "nu_mean"].notna().any():
+        raise ValueError(f"{label} has nu_mean values for an agent that does not estimate noise.")
 
     if frame.duplicated(list(key_columns)).any():
         examples = frame.loc[
@@ -84,11 +89,9 @@ def validate_dataset(frame, label, key_columns, expected_keys):
     if pos_err.isna().any() or not np.isfinite(pos_err).all() or (pos_err < 0).any():
         raise ValueError(f"{label} has invalid position errors.")
 
-    estimates = pd.to_numeric(
-        frame.loc[frame["agent"] != "oracle", "nu_mean"], errors="coerce"
-    )
+    estimates = pd.to_numeric(frame.loc[estimator_rows, "nu_mean"], errors="coerce")
     if estimates.isna().any() or not np.isfinite(estimates).all():
-        raise ValueError(f"{label} has missing or non-finite noise estimates for an estimating agent.")
+        raise ValueError(f"{label} has non-finite noise estimates for an estimating agent.")
     return len(frame)
 
 
