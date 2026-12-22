@@ -5,7 +5,7 @@ C1. With a position-reactive teammate (follower), a robot that ignores its own m
     misidentifies the teammate: accuracy 0.98 -> 0.01 as nu goes 0 -> 0.4; time-resolved belief
     gets WORSE with more evidence (p@9 = 0.34 at nu = 0.3).
 C2. Marginalising over own-position uncertainty (joint filter) restores identification
-    (0.98 at all nu) and cuts steps-to-finish by 3.6-5.6 vs the noise-unaware baseline (95% CIs exclude 0).
+    (0.98 at all tested nu) and cuts steps-to-finish by 3.6-5.4 vs the noise-unaware baseline (95% CIs exclude 0).
 C3. Against a stronger baseline (dead reckoning from perceived moves) the joint filter still wins
     on identification (0.98 vs 0.17-0.25) and by 2.1-5.0 steps at rho = 0.2 for nu >= 0.1.
 C4. The advantage survives moderate misspecification (nu outside the grid, wrong slip model,
