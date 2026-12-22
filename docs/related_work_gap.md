@@ -401,3 +401,92 @@ The literature review has identified close precedents for each component:
 The most distinctive aspect of the current testbed is therefore not any one of these ingredients. It is the explicit finite joint filtering experiment in which the observer's own commanded-versus-executed motion uncertainty is estimated alongside its position and a position-reactive teammate type, and the consequences for teammate inference and coordination are measured.
 
 Even this narrower description should remain a **candidate contribution**, not a novelty or priority claim, until the full texts and forward citations of the closest works have been checked more systematically. A particularly important unresolved search target is work that combines a belief over the observer's pose with an action likelihood for another agent while also learning the observer's own transition or actuation model.
+
+
+---
+
+## Closest formulation-level comparator: Human-Robot Mutual Adaptation
+
+A particularly important paper emerged from the focused search:
+
+**Nikolaidis, Zhu, Hsu, and Srinivasa, "Human-Robot Mutual Adaptation in Shared Autonomy" (HRI 2017).**  
+[Author-hosted full text](https://www.stefanosnikolaidis.net/papers/hri2017b.pdf) · [CMU publication record](https://publications.ri.cmu.edu/human-robot-mutual-adaptation-in-shared-autonomy) · [arXiv:1701.07851](https://arxiv.org/abs/1701.07851)
+
+This is a closer formulation-level comparator than a generic intent-recognition paper. It models a human teammate's latent mode and adaptability in a mixed-observability Markov decision process (MOMDP).
+
+### What the paper estimates
+
+The robot maintains a joint belief over two partially observable human variables:
+- (m_h): the human's current modal policy;
+- (alpha): the human's adaptability, which affects the probability of switching modes.
+
+The paper gives a Bayesian mode update of the form:
+
+\[
+b'(m'_h)=\eta\,O(m'_h,x'_r,a_h)
+\sum_{m_h}T_{m_h}(x_r,\alpha,m_h,a_r,m'_h)b(m_h),
+\]
+
+and a MOMDP belief update over both latent variables:
+
+\[
+b'(\alpha',m'_h)=\eta\,O(m'_h,x'_r,a_h)
+\sum_{\alpha,m_h}
+T_\alpha(\alpha,a_r,\alpha')
+T_{m_h}(x_r,\alpha,m_h,a_r,m'_h)
+b(\alpha,m_h).
+\]
+
+Here the human action is evidence about the human mode, and the robot's action can influence the human's future mode through the adaptation model.
+
+### Why this is close to our project
+
+There are three substantial overlaps:
+
+1. It explicitly maintains a **joint Bayesian belief over a teammate's behavioural mode and an additional latent parameter**.
+2. The teammate action likelihood is conditioned on the robot configuration, so the physical state is part of the behavioural inference model.
+3. It studies how uncertainty about a teammate's behaviour affects coordination and task performance.
+
+This is a much stronger precedent than simply saying that Bayesian intent inference exists. In particular, it means we should not claim that joint inference over teammate policy and a latent teammate-related parameter, or conditioning a teammate action likelihood on robot state, is novel.
+
+### The key modelling distinction
+
+In the paper's MOMDP formulation, the robot configuration (x_r) is part of the observable state. The authors state that it transitions deterministically under the robot's actions, and define (T_x) as a deterministic mapping. The partially observable variables are the human adaptability and human mode.
+
+Our filter instead maintains uncertainty over the observing robot's own position and execution-noise hypothesis, in addition to teammate type:
+
+\[
+b_t(x,\theta,\nu).
+\]
+
+The distinction is not simply that one paper is Bayesian and the other is not. Both are Bayesian. It is that the uncertainty in our formulation includes the observer's own action-execution pathway, which affects the distribution over its subsequent position and therefore the position-conditioned likelihood of the teammate's behaviour.
+
+The 2017 paper's stated MOMDP formulation does not include an unknown observer-side command-to-execution parameter jointly inferred with robot position and teammate mode. Its robot configuration is treated as observable and deterministic in the MOMDP state transition. This is a difference in the formulation inspected, not proof that the broader MOMDP framework could not be extended.
+
+### Comparison with our filter
+
+| Modelling element | Nikolaidis et al. (2017) | Current project |
+|---|---|---|
+| Teammate behavioural variable | Human modal policy (m_h) | Teammate type \(\theta\) |
+| Additional latent parameter | Human adaptability \(\alpha\) | Observer execution noise \(\nu\) |
+| Robot configuration | Observable state | Latent position belief \(x\) |
+| Robot action transition | Deterministic in the MOMDP formulation | Stochastic command-to-execution and position transition |
+| Teammate action likelihood conditioned on robot state | Yes | Yes, integrated over the position belief |
+| Joint inference | \(b(\alpha,m_h)\) | \(b(x,\theta,\nu)\) |
+| Main application | Human-robot shared autonomy and mutual adaptation | Ad hoc teamwork with position-reactive simulated teammates |
+
+### Implication for the research contribution
+
+This paper materially narrows the contribution we can plausibly claim. A defensible distinction is not "joint Bayesian teammate inference" or "state-conditioned teammate modelling". Those ideas are already present.
+
+The candidate contribution is more specific:
+
+> An empirical investigation of how explicitly representing and estimating the observing robot's own stochastic motion-execution uncertainty, while maintaining a belief over its position and a position-reactive teammate type, affects teammate inference and coordination.
+
+Even this wording remains provisional until the broader literature search is completed. The 2017 MOMDP is a conceptual/formulation comparator; it is not a direct baseline that has been implemented or experimentally compared in this repository.
+
+### Important follow-up
+
+The paper's formulation suggests a useful comparison question for the final report: could our model be described as a MOMDP whose partially observable state is expanded to include robot position and observer execution noise, in addition to teammate type? At a high level, yes, a MOMDP/POMDP formalism can represent such latent state. Therefore, the contribution should be described as the particular model factorization, observation/transition assumptions, finite filter, and empirical evaluation—not as a new class of probabilistic model.
+
+A future comparison should inspect whether the same expansion has already been used in robotics or AHT work, particularly under uncertain robot odometry or actuation.
