@@ -15,9 +15,9 @@ def tiny_frame():
         {"cond": "known", "mate": "m1", "agent": "joint", "seed": 0,
          "steps": 12, "type_correct": 1, "map_type": "m1", "pos_err": 0.5, "nu_mean": 0.3},
         {"cond": "known", "mate": "m1", "agent": "type_only", "seed": 0,
-         "steps": 16, "type_correct": 0, "map_type": "other", "pos_err": 1.0, "nu_mean": 0.0},
+         "steps": 16, "type_correct": 0, "map_type": "other", "pos_err": 1.0, "nu_mean": float("nan")},
         {"cond": "known", "mate": "m1", "agent": "percep_trust", "seed": 0,
-         "steps": 14, "type_correct": 1, "map_type": "m1", "pos_err": 0.7, "nu_mean": 0.0},
+         "steps": 14, "type_correct": 1, "map_type": "m1", "pos_err": 0.7, "nu_mean": float("nan")},
     ])
 
 
@@ -28,6 +28,13 @@ def expected(frame):
 def test_validation_accepts_complete_dataset_and_oracle_nan_noise():
     frame = tiny_frame()
     assert validate_dataset(frame, "C", ("cond", "mate", "agent", "seed"), expected(frame)) == 4
+
+
+def test_validation_rejects_noise_estimate_for_non_estimating_agent():
+    frame = tiny_frame()
+    frame.loc[frame.agent == "type_only", "nu_mean"] = 0.1
+    with pytest.raises(ValueError, match="agent that does not estimate noise"):
+        validate_dataset(frame, "C", ("cond", "mate", "agent", "seed"), expected(frame))
 
 
 def test_validation_rejects_duplicate_episode_keys():
