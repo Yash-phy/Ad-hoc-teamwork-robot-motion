@@ -73,3 +73,23 @@ def test_unseen_type_summary_counts_joint_map_labels():
     assert result.to_dict("records") == [
         {"mate": "yielding", "map_type": "nearest", "episodes": 1}
     ]
+
+def test_b_item_count_comparisons_average_across_all_rho_values():
+    from experiments.analyze_robustness import summarize_b
+
+    rows = []
+    values = {
+        0.0: {"joint": 10, "joint_nomask": 12, "type_only": 15, "percep_trust": 13},
+        0.2: {"joint": 14, "joint_nomask": 18, "type_only": 20, "percep_trust": 17},
+    }
+    for rho, agents in values.items():
+        for agent, steps in agents.items():
+            rows.append({"rho": rho, "n_items": 2, "agent": agent, "steps": steps})
+    _, by_items_all_rho, by_items_at_rho_02 = summarize_b(pd.DataFrame(rows))
+
+    all_rho = by_items_all_rho.set_index("agent")["mean_steps"]
+    at_rho_02 = by_items_at_rho_02.set_index("agent")["mean_steps"]
+    assert all_rho["joint"] == 12
+    assert all_rho["type_only"] - all_rho["joint"] == 6.5
+    assert all_rho["joint_nomask"] - all_rho["joint"] == 3
+    assert at_rho_02["joint"] == 14
