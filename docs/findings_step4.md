@@ -20,7 +20,7 @@ Joint's nu estimate is biased toward the grid middle (true 0/.1/.2/.3/.4 -> .07/
  * rho = 0 (perfect self-perception): joint = joint_nomask = percep_trust (13.68). There is
    nothing to disambiguate; the gain appears only when self-perception is noisy.
    (type_only is a strawman there: it ignores a perfect signal.)
- * Joint beats percep_trust by ~3.0 / 4.0 / 4.1 steps at rho = 0.2 / 0.5 / 0.8.
+ * Joint beats percep_trust by 3.04 / 4.01 / 4.03 steps at rho = 0.2 / 0.5 / 0.8.
  * More items shrink the advantage over type_only (5.8 -> 4.8 steps from 2 to 6 items) but
    joint stays ahead everywhere; item-mask benefit ~1.7-2.3 steps for all item counts.
 
