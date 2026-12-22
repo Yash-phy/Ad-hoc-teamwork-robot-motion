@@ -2,7 +2,6 @@
 import numpy as np
 import pandas as pd
 
-df = pd.read_csv("results/step4_main.csv")
 order = ["oracle", "joint", "joint_nomask", "fixed_noise", "percep_trust", "type_only"]
 rng = np.random.default_rng(0)
 
@@ -48,8 +47,10 @@ def paired(a, b, sub):
 
 
 def main():
+    df = pd.read_csv("results/step4_main.csv")
+
     def show(t, x):
-        print(f"\\n== {t} ==\\n{x}")
+        print(f"\n== {t} ==\n{x}")
     
     
     show("Mean steps (lower = better), all teammate types",
@@ -66,7 +67,7 @@ def main():
                    ("joint_nomask", "joint_nomask - joint"), ("fixed_noise", "fixed_noise - joint"),
                    ("joint", "joint - oracle")]:
         b = "oracle" if a == "joint" else "joint"
-        print(f"\\n== Paired steps diff, {lab} (+ => second agent better), 95% CI ==")
+        print(f"\n== Paired steps diff, {lab} (+ => second agent better), 95% CI ==")
         for nu in sorted(df.nu.unique()):
             m, lo, hi = paired(a, b, df[df.nu == nu])
             print(f"nu={nu}: {m:+.2f} [{lo:+.2f}, {hi:+.2f}]")
