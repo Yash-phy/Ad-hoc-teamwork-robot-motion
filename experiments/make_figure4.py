@@ -1,5 +1,5 @@
 """Run:  python -m experiments.make_figure4"""
-import numpy as np, pandas as pd, matplotlib
+import os\nimport numpy as np, pandas as pd, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -24,4 +24,4 @@ for a, (c, ls, mk) in style.items():
 ax[1].set(xlabel="true slip rate ν", ylabel="P(correct type at episode end)", ylim=(-0.03, 1.05),
           title="Identifying a position-reactive teammate (follower)")
 ax[1].legend(fontsize=8)
-plt.tight_layout(); plt.savefig("results/fig_step4.png", dpi=150)
+plt.tight_layout()\nos.makedirs("docs/figures", exist_ok=True)\nplt.savefig("docs/figures/fig_step4_performance_and_identification.png", dpi=150)
