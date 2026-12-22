@@ -4,10 +4,18 @@
 C1. With a position-reactive teammate (follower), a robot that ignores its own motion error
     misidentifies the teammate: accuracy 0.98 -> 0.01 as nu goes 0 -> 0.4; time-resolved belief
     gets WORSE with more evidence (p@9 = 0.34 at nu = 0.3).
-C2. Marginalising over own-position uncertainty (joint filter) restores identification
-    (0.98 at all tested nu) and cuts steps-to-finish by 3.6-5.4 vs the noise-unaware baseline (95% CIs exclude 0).
-C3. Against a stronger baseline (dead reckoning from perceived moves) the joint filter still wins
-    on identification (0.98 vs 0.17-0.25) and by 2.1-5.0 steps at rho = 0.2 for nu >= 0.1.
+
+C2. Marginalising over own-position uncertainty (joint filter) restores follower identification
+    (0.98-0.99 across the tested nu values). In the Step 4 main experiment, it reduces mean
+    completion time by 3.96-5.58 steps (about 4.0-5.6) relative to type_only for nu >= 0.1;
+    all four paired 95% bootstrap confidence intervals exclude zero. The earlier Step 3
+    experiment reported a 3.6-5.4 step reduction; these ranges refer to different experiment
+    datasets and should not be conflated.
+
+C3. Against a stronger baseline (dead reckoning from perceived moves), the joint filter still
+    wins on follower identification (0.98-0.99 vs 0.17-0.25) and reduces mean completion time
+    by 2.06-5.03 steps (about 2.1-5.0) at rho = 0.2 for nu >= 0.1 in the Step 4 main experiment.
+
 C4. The advantage survives moderate misspecification (nu outside the grid, wrong slip model,
     wrong rho, unseen teammate types), although it shrinks (e.g. +0.8 steps vs percep_trust for nu outside grid).
 
