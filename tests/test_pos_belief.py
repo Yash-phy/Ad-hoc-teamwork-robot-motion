@@ -232,3 +232,36 @@ def test_maximum_noise_filter_uses_observed_executed_action_not_command():
     assert np.allclose(f.pos_marginal(), expected)
     assert np.allclose(f.nu_posterior(), [1.0])
     assert np.isclose(f.b.sum(), 1.0)
+
+
+
+def test_repeated_uninformative_observations_preserve_joint_belief():
+    """Evidence independent of the hidden state must not change its posterior.
+
+    With STAY noise, commanding STAY always executes STAY for every nu.
+    With rho=1, the perceived action is uniformly random and carries no
+    information about the executed action. A uniform teammate staying at an
+    interior cell also contributes the same likelihood for every robot state.
+    """
+    size = 3
+    teammate = _UniformTeammate()
+    f = PosJointBelief(
+        {"uniform": teammate}, (0.0, 0.4, 1.0),
+        SlipNoise("stay"), 1.0, size
+    )
+    f.reset((1, 1))
+
+    # Give the noise parameter a non-degenerate prior so the test can detect
+    # any unintended posterior drift.
+    f.b[4, 0, :] = (0.2, 0.3, 0.5)
+    prior = f.b.copy()
+
+    obs = Observation(mate=(1, 1), items=(None,), t=0)
+    for step in range(5):
+        obs_next = Observation(
+            mate=(1, 1), items=(None,), t=step + 1, perceived_real=STAY
+        )
+        f.update(STAY, obs, obs_next)
+        assert np.allclose(f.b, prior, rtol=1e-12, atol=1e-12)
+        assert np.isclose(f.b.sum(), 1.0)
+        obs = obs_next
