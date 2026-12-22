@@ -12,6 +12,10 @@ from ..env.gridworld import move, State
 from .belief import teammate_likelihood
 
 
+class ImpossibleObservationError(RuntimeError):
+    """Raised when an observation has zero probability under the current model."""
+
+
 class PosJointBelief:
     def __init__(self, types: dict, nu_grid, noise: SlipNoise, rho: float, size: int,
                  use_item_mask: bool = True):
@@ -77,8 +81,16 @@ class PosJointBelief:
         if self.use_item_mask:
             new *= self._item_mask(obs_prev, obs_next)[:, None, None]
         total = new.sum()
-        if total <= 0:                                         # model mismatch guard
-            return
+        if not np.isfinite(total):
+            raise FloatingPointError(
+                "Non-finite posterior normaliser in PosJointBelief.update."
+            )
+        if total <= 0:
+            raise ImpossibleObservationError(
+                "The observation has zero likelihood under the current belief "
+                "and model; the posterior was not updated. Check for model "
+                "mismatch, inconsistent observations, or numerical underflow."
+            )
         self.b = new / total
 
     # --- marginals
