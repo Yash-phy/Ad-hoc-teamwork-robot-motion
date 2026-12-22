@@ -70,3 +70,12 @@ def test_joint_belief_factorizes_in_current_design():
         # ... and therefore type-only inference gives the SAME type posterior
         for n in jb.names:
             assert abs(jb.type_posterior()[n] - tb.type_posterior()[n]) < 1e-12
+
+
+def test_observation_matrix_perception_noise_extremes():
+    """rho=0 is exact perception; rho=1 is independent uniform perception."""
+    exact = obs_matrix(0.0)
+    uninformative = obs_matrix(1.0)
+
+    assert np.allclose(exact, np.eye(5))
+    assert np.allclose(uninformative, np.full((5, 5), 1.0 / 5.0))
