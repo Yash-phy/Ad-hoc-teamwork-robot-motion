@@ -1,8 +1,9 @@
 import numpy as np
+import pytest
 
 from ahtnoise.env import (GridWorld, SlipNoise, Observer, Observation, State,
                           STAY, RIGHT, N_ACTIONS)
-from ahtnoise.inference import PosJointBelief
+from ahtnoise.inference import PosJointBelief, ImpossibleObservationError
 from ahtnoise.teammates import make_reactive_library
 from ahtnoise.runner import run_episode, NU_GRID
 from ahtnoise.agents import OracleAgent, JointAgent, NoiseUnawareAgent, plan
@@ -153,3 +154,28 @@ def test_joint_update_matches_independent_enumeration():
     f.update(cmd, obs_prev, obs_next)
 
     assert np.allclose(f.b, expected, rtol=1e-12, atol=1e-12)
+
+
+
+def test_impossible_observation_raises_without_changing_prior():
+    """An item-localisation constraint outside the reachable set is impossible."""
+    size = 2
+    teammate = _UniformTeammate()
+    f = PosJointBelief(
+        {"uniform": teammate}, (0.0,), SlipNoise("random"), 0.2, size
+    )
+    f.reset((0, 0))
+    prior = f.b.copy()
+
+    # The item at (1, 1) disappears, implying the robot collected it.
+    # From (0, 0), that cell cannot be reached in a single grid move.
+    obs_prev = Observation(mate=(0, 0), items=((1, 1),), t=0)
+    obs_next = Observation(
+        mate=(0, 0), items=(None,), t=1, perceived_real=STAY
+    )
+
+    with pytest.raises(ImpossibleObservationError, match="zero likelihood"):
+        f.update(STAY, obs_prev, obs_next)
+
+    # The failed update must not silently replace or corrupt the prior.
+    assert np.array_equal(f.b, prior)
