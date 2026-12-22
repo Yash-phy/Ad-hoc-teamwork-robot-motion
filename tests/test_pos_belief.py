@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from ahtnoise.env import (GridWorld, SlipNoise, Observer, Observation, State,
-                          STAY, RIGHT, N_ACTIONS)
+                          STAY, UP, RIGHT, N_ACTIONS)
 from ahtnoise.inference import PosJointBelief, ImpossibleObservationError
 from ahtnoise.teammates import make_reactive_library
 from ahtnoise.runner import run_episode, NU_GRID
@@ -179,3 +179,29 @@ def test_impossible_observation_raises_without_changing_prior():
 
     # The failed update must not silently replace or corrupt the prior.
     assert np.array_equal(f.b, prior)
+
+
+def test_corner_wall_bump_preserves_position_and_updates_noise_belief():
+    """A perceived move into a wall leaves position fixed but informs nu."""
+    size = 2
+    teammate = _UniformTeammate()
+    f = PosJointBelief(
+        {"uniform": teammate}, (0.0, 1.0), SlipNoise("random"), 0.0, size
+    )
+
+    # The robot is known to be at the upper-left corner. Prior mass over nu
+    # is 0.25 at zero noise and 0.75 at maximum noise.
+    f.b = np.zeros((size * size, 1, 2))
+    f.b[0, 0, :] = (0.25, 0.75)
+
+    obs_prev = Observation(mate=(1, 1), items=(None,), t=0)
+    obs_next = Observation(
+        mate=(1, 1), items=(None,), t=1, perceived_real=UP
+    )
+    f.update(UP, obs_prev, obs_next)
+
+    # UP is executed with probability 1 at nu=0 and 1/5 at nu=1.
+    # At (0, 0), executing UP bumps into the boundary, so position is unchanged.
+    assert np.allclose(f.pos_marginal(), [1.0, 0.0, 0.0, 0.0])
+    assert np.allclose(f.nu_posterior(), [5.0 / 8.0, 3.0 / 8.0])
+    assert np.isclose(f.b.sum(), 1.0)
