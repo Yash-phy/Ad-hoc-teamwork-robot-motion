@@ -68,7 +68,12 @@ row order.
 ```bash
 python -m experiments.step4_robustness B
 python -m experiments.step4_robustness C
+python -m experiments.analyze_robustness
 ```
+
+The analysis command validates the complete expected episode design, checks metrics and
+missing or duplicate episode keys, then regenerates the sensitivity and misspecification
+summaries directly from the CSV files. It does not rerun the simulations.
 
 These commands regenerate the sensitivity (B) and model-misspecification (C) datasets at
 `results/step4_B.csv` and `results/step4_C.csv`. The scripts use fixed seeds; the episode counts
