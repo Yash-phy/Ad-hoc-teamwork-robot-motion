@@ -3,8 +3,12 @@
 Paired design: every agent sees the same seeds (same layouts, same RNG streams
 for the environment and the observation channel).
 
-Run from the repo root:  python -m experiments.run_main [N_EPISODES]
-Writes results/step4_main.csv
+Run from the repository root:
+    python -m experiments.run_main [N_EPISODES] [OUTPUT_CSV]
+
+Defaults: 40 episodes, results/step4_main.csv.
+The published 100-episode experiment uses the explicit command documented in
+README.md and is run twice to create the Step 4 and Step 5 datasets.
 """
 import csv, os, sys, time
 import numpy as np
@@ -20,7 +24,9 @@ AGENTS = zoo(["oracle", "joint", "joint_nomask", "fixed_noise", "type_only", "pe
 
 
 def main(n_episodes=40, out="results/step4_main.csv"):
-    os.makedirs("results", exist_ok=True)
+    if n_episodes <= 0:
+        raise ValueError("n_episodes must be a positive integer")
+    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     rows, t0 = [], time.time()
     for nu in NUS:
         for mate in MATES:
