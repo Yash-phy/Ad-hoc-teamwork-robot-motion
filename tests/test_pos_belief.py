@@ -265,3 +265,54 @@ def test_repeated_uninformative_observations_preserve_joint_belief():
         assert np.allclose(f.b, prior, rtol=1e-12, atol=1e-12)
         assert np.isclose(f.b.sum(), 1.0)
         obs = obs_next
+
+
+
+def test_exact_perception_updates_noise_posterior_from_observed_action():
+    """With rho=0, observing an action identifies the executed action exactly."""
+    size = 3
+    teammate = _UniformTeammate()
+    nu_grid = (0.0, 0.5, 1.0)
+    f = PosJointBelief(
+        {"uniform": teammate}, nu_grid, SlipNoise("random"), 0.0, size
+    )
+    f.reset((1, 1))
+    f.b[4, 0, :] = (1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0)
+    f.b /= f.b.sum()
+
+    obs_prev = Observation(mate=(2, 2), items=(None,), t=0)
+    obs_next = Observation(
+        mate=(2, 2), items=(None,), t=1, perceived_real=STAY
+    )
+    f.update(RIGHT, obs_prev, obs_next)
+
+    # Under random execution noise, P(STAY | command=RIGHT, nu) = nu / 5.
+    # The exact observation therefore eliminates nu=0 and reweights the rest.
+    assert np.allclose(f.nu_posterior(), [0.0, 1.0 / 3.0, 2.0 / 3.0])
+    expected_position = np.zeros(size * size)
+    expected_position[4] = 1.0
+    assert np.allclose(f.pos_marginal(), expected_position)
+    assert np.isclose(f.b.sum(), 1.0)
+
+
+def test_maximum_perception_noise_leaves_noise_posterior_unchanged():
+    """With rho=1, perceived action is independent of executed action and nu."""
+    size = 3
+    teammate = _UniformTeammate()
+    nu_grid = (0.0, 0.5, 1.0)
+    f = PosJointBelief(
+        {"uniform": teammate}, nu_grid, SlipNoise("random"), 1.0, size
+    )
+    f.reset((1, 1))
+    prior_nu = np.array([0.2, 0.3, 0.5])
+    f.b[4, 0, :] = prior_nu
+    prior_nu = f.nu_posterior().copy()
+
+    obs_prev = Observation(mate=(2, 2), items=(None,), t=0)
+    obs_next = Observation(
+        mate=(2, 2), items=(None,), t=1, perceived_real=STAY
+    )
+    f.update(RIGHT, obs_prev, obs_next)
+
+    assert np.allclose(f.nu_posterior(), prior_nu)
+    assert np.isclose(f.b.sum(), 1.0)
