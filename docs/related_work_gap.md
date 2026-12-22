@@ -68,3 +68,107 @@ The following leads from the earlier draft remain **unverified and are not used 
 3. Search robotics literature on joint localization/odometry uncertainty and multi-agent intent or policy inference; relevant work may not use the phrase "ad hoc teamwork".
 4. Compare the closest papers against this project's exact factorization and observation model, rather than relying on keyword overlap.
 5. Only then decide whether a narrower novelty statement is supportable.
+
+
+---
+
+## Focused comparison of the six closest papers
+
+This section records a closer, formulation-oriented comparison based on the accessible paper text, abstracts, and publication records reviewed for this update. Where the accessible text did not establish a detail, the table says so rather than inferring an absence. The comparison is about the modelling target and inference structure, not merely whether a paper contains the words "noise" or "belief".
+
+### 1. PLASTIC — Barrett et al. (2017)
+
+**Problem and representation.** PLASTIC addresses adaptation to previously unfamiliar teammates by reusing models or policies learned from earlier teammates or supplied by experts. PLASTIC-Model constructs models of teammate behaviour and uses online planning; PLASTIC-Policy selects among previously learned cooperative policies. Its stated setting assumes knowledge of environmental dynamics and prior experience with other teammates.
+
+**Overlap.** It is a central AHT precedent for maintaining and exploiting hypotheses about teammate behaviour. It motivates a type/model-based baseline and makes clear that identifying a teammate model is not itself a new contribution.
+
+**Difference relevant here.** The paper's stated focus is modelling and adapting to the teammate, not jointly estimating the observing agent's own executed motion and action-perception reliability as latent variables. The environmental dynamics are assumed known in the described setting. This is not a claim that PLASTIC could never be extended with actuator uncertainty.
+
+**Implication.** Position the type-only baseline as a simplified teammate-inference approach in the PLASTIC tradition, not as a reimplementation of PLASTIC.
+
+### 2. ATPO — Ribeiro et al. (2022)
+
+**Problem and representation.** ATPO formalizes ad hoc teamwork under partial observability, where the ad hoc agent must assist unknown teammates performing an unknown task. It uses a Bayesian online prediction algorithm and relies on environmental observations to infer the task; teammate actions and an environment reward signal are unavailable.
+
+**Overlap.** This is close in the evidence channel: the learner must infer hidden teammate-related information from indirect observations of the environment. It is a stronger comparator than fully observable type-inference work when discussing uncertainty in what the learner observes.
+
+**Difference relevant here.** The central uncertainty is partial observability of the environment and unknown task/teammate behaviour. The available description does not establish a latent model of the ad hoc agent's own command-to-execution transition, nor joint estimation of that transition parameter with its position and teammate type.
+
+**Implication.** The project should distinguish *not seeing the teammate's action* from *mis-executing or mis-perceiving its own action*. These are different likelihood pathways.
+
+### 3. Making Friends in the Dark — Ribeiro et al. (2023)
+
+**Problem and representation.** This paper gives a formal AHT-under-partial-observability setting and a model-based approach using prior knowledge and partial observations. Its defining assumptions include a partially observable environment, unavailable teammate actions, and no reward signal for learning the task from scratch. It reports evaluation over 70 POMDPs from 11 domains.
+
+**Overlap.** It is a particularly relevant AHT formulation for hidden environmental state and inference from observations rather than directly observed teammate actions.
+
+**Difference relevant here.** The paper's stated setting does not, in the sources inspected here, establish the specific observer-side action pipeline used in this repository:
+`command u_t -> executed action a_t -> perceived action o_t`,
+with a latent execution parameter `nu` jointly inferred with robot position and teammate type. Do not conclude that its underlying POMDP machinery could not be extended to represent actuator uncertainty.
+
+**Implication.** Compare the observation model and transition model directly when reading the full paper. A generic partial-observability model may absorb uncertainty into transition/observation kernels without making it an explicitly estimated latent variable.
+
+### 4. Capability Type Structures — Jin et al. (2023)
+
+**Problem and representation.** This work studies ad hoc teamwork among agents with differing computational capabilities. It maintains beliefs over other agents' capability parameters and introduces capability type structures to avoid constructing an infinite hierarchy of beliefs. The authors also extend their techniques to settings where agents' observations are noisy.
+
+**Overlap.** It is a direct precedent for Bayesian inference over teammate-related latent properties in cooperative multi-agent settings, and it explicitly includes noisy observations. This means the project must not claim that noisy-observation teammate inference is unexplored.
+
+**Difference relevant here.** The latent property of interest is teammate capability, and the noisy-observation extension concerns agents' observations. The abstract and material inspected do not establish the observer robot's own command-to-executed-action uncertainty as a separate latent parameter jointly inferred with its physical position and teammate type. That distinction requires full-text equation-level verification before making a stronger statement.
+
+**Implication.** This is one of the most important papers to read in full. Determine precisely whose observation is noisy, what is observed, and whether the observation noise is known, fixed, or inferred.
+
+### 5. Interactive POMDP — Gmytrasiewicz and Doshi (2005)
+
+**Problem and representation.** I-POMDPs extend POMDPs to multi-agent settings by including models of other agents in the interactive state. Beliefs cover physical state and other-agent models and are updated using Bayesian reasoning; models can include other agents' beliefs and can be nested.
+
+**Overlap.** This is the broadest formal precedent. It already establishes that Bayesian beliefs can combine environmental state and models/types of other agents. Therefore, neither joint physical-state/teammate-model belief nor Bayesian updating over such a joint state can be claimed as a new general idea.
+
+**Difference relevant here.** The present repository uses a finite, explicit factorization over robot position, a discrete teammate type, and a discrete observer-side motion-noise parameter. I-POMDP is a general framework, not the same finite filter or empirical question. But an I-POMDP agent model/transition specification could in principle encode uncertainty about the observing agent's own dynamics. Consequently, the candidate contribution must be framed as a particular modelling choice, tractable filter, and controlled empirical analysis—not as something outside the representational scope of I-POMDPs.
+
+**Implication.** The report should explicitly acknowledge I-POMDPs as a framework-level antecedent and explain why this project's simpler finite-state model is appropriate for its question.
+
+### 6. GEM — Ramakrishnan et al. (2021)
+
+**Problem and representation.** GEM is a Bayesian generative model for identifying representational errors from an actor's behaviour. It distinguishes representational limitations ("blind spots") from non-representational errors, including execution noise and systematic policy errors. The actor may be a simulated agent, robot, or human.
+
+**Overlap.** GEM is a direct precedent for Bayesian reasoning about execution errors from observed behaviour. It is particularly important because it prevents an overly broad claim that Bayesian inference over execution errors is new.
+
+**Difference relevant here.** GEM's target is the actor being observed: it diagnoses errors in that actor's representation or execution. This repository's question concerns uncertainty in the observing robot's own action execution/perception and how that uncertainty affects inference about a separate teammate. The observer/observed distinction is meaningful, but it does not by itself establish algorithmic novelty.
+
+**Implication.** Explain the different causal graphs and inference targets. Also investigate whether GEM or its follow-on work has been extended to multi-agent settings where the observer's own action errors affect its interpretation of another agent.
+
+## Cross-paper comparison
+
+| Work | Main inferred quantity | Partial/noisy observation | Execution-error target | Explicit joint inference of observer execution noise + teammate type? |
+|---|---|---|---|---|
+| PLASTIC | Teammate model / policy | Not the central stated contribution | Not the central stated contribution | Not established in inspected material |
+| ATPO (2022) | Task / teammate-related behaviour | Partial environment observations; teammate actions unavailable | Not established in inspected material | Not established |
+| Making Friends in the Dark (2023) | Task and teammate-related information | Partial environment observations; teammate actions unavailable | Not established in inspected material | Not established |
+| CITS (2023) | Teammate capability | Noisy observations explicitly considered | Noisy observation, not shown here to be observer actuator error | Not established; requires equation-level full-text check |
+| I-POMDP (2005) | Physical state and other-agent models | POMDP observation uncertainty | General transition models can represent dynamics uncertainty | Framework can potentially represent it; not a direct empirical match |
+| GEM (2021) | Actor representational and execution errors | Inference from observed actor behaviour | Primarily the observed actor | Different target; not established as observer-side noise plus teammate inference |
+
+"Not established" means the sources inspected for this comparison did not demonstrate that exact combination. It does **not** mean the paper proves the combination impossible or that no related work exists.
+
+## Current assessment
+
+The closest conceptual overlaps are different in important ways:
+
+- **PLASTIC and ATPO/Making Friends in the Dark** are the closest AHT comparisons for teammate modelling and indirect evidence.
+- **CITS** is especially relevant to noisy observations during teammate/capability inference.
+- **I-POMDP** is the strongest general framework-level challenge to any claim that joint beliefs over world state and other-agent models are novel.
+- **GEM** is the strongest adjacent precedent for Bayesian inference over execution errors, but its target is the observed actor rather than the observer's own action pipeline.
+
+The defensible contribution at this stage is therefore an **empirical and modelling investigation**: in a controlled grid-world AHT setting, explicitly including the observer's own execution and action-perception uncertainty in a finite joint filter can change how position-reactive teammate types are inferred and how well the agent coordinates. The existing experiments support claims about this testbed only. They do not establish generality, a new general Bayesian framework, or priority over all related work.
+
+## Full-text checks still required before a novelty claim
+
+1. **CITS:** inspect the exact noisy-observation likelihood and determine whether noise is attached to the observing agent, all agents, or the environment; check whether any agent's action execution is noisy.
+2. **ATPO and Making Friends in the Dark:** inspect transition and observation kernels to see whether agent action uncertainty is assumed known, absorbed into dynamics, or explicitly inferred.
+3. **I-POMDP:** identify the modelling assumptions under which an agent's own transition uncertainty can be included in its physical-state model, and distinguish representational possibility from the problem solved in the paper.
+4. **GEM:** inspect the generative model and causal structure; search for extensions where an observer's own motor uncertainty affects the interpretation of another actor.
+5. **PLASTIC:** verify the exact assumptions around known environmental dynamics and the model likelihood used for teammate identification.
+6. Search forward citations and adjacent robotics literature using terms such as *odometry uncertainty*, *actuation uncertainty*, *self-motion uncertainty*, *action execution model*, *joint localization and intent inference*, and *observer-side dynamics uncertainty*.
+
+Until these checks are complete, retain the provisional wording above and avoid "first", "novel framework", or "no prior work" claims.
