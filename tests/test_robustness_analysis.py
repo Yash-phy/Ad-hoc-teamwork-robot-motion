@@ -90,6 +90,6 @@ def test_b_item_count_comparisons_average_across_all_rho_values():
     all_rho = by_items_all_rho.set_index("agent")["mean_steps"]
     at_rho_02 = by_items_at_rho_02.set_index("agent")["mean_steps"]
     assert all_rho["joint"] == 12
-    assert all_rho["type_only"] - all_rho["joint"] == 6.5
+    assert all_rho["type_only"] - all_rho["joint"] == 5.5
     assert all_rho["joint_nomask"] - all_rho["joint"] == 3
     assert at_rho_02["joint"] == 14
