@@ -490,3 +490,38 @@ Even this wording remains provisional until the broader literature search is com
 The paper's formulation suggests a useful comparison question for the final report: could our model be described as a MOMDP whose partially observable state is expanded to include robot position and observer execution noise, in addition to teammate type? At a high level, yes, a MOMDP/POMDP formalism can represent such latent state. Therefore, the contribution should be described as the particular model factorization, observation/transition assumptions, finite filter, and empirical evaluation—not as a new class of probabilistic model.
 
 A future comparison should inspect whether the same expansion has already been used in robotics or AHT work, particularly under uncertain robot odometry or actuation.
+
+---
+
+## Focused check: 2026 Bayesian multi-robot intention prediction and pose uncertainty
+
+**Verhees et al., "Predicting and Sharing of Multi-Human Intentions in Multi-Robot Systems: A Bayesian Approach" (International Journal of Social Robotics, published 4 March 2026).**
+[Publisher full text](https://doi.org/10.1007/s12369-026-01382-2)
+
+This is an important recent adjacent paper and should be included in future versions of the literature review. It proposes Bayesian prediction of human navigational intent in a multi-human, multi-robot setting, with robots sharing predicted intentions. The method computes human pose from RGB-D camera data, tracks people with Kalman-filter prediction/update and data association, and estimates goal hypotheses from position and orientation likelihoods.
+
+**Why it is close.** The paper explicitly recognizes that moving from its fixed-camera experiments to mobile robots introduces robot-position and perception errors. It states that residual pose uncertainty may propagate through perception and intention prediction, potentially affecting prediction accuracy, and identifies systematic evaluation of that effect as an open challenge. It suggests SLAM as a way to represent targets and people in a shared map.
+
+**Crucial distinction.** In the reported experiments, cameras are fixed and robot poses are known and static. The paper therefore does not evaluate an observer robot with uncertain self-position caused by stochastic command-to-execution dynamics. Nor does its stated method jointly estimate a latent parameter for the observing robot's own execution reliability with a teammate policy/type. Its latent hypotheses concern the observed humans' navigational goals; its pose tracking concerns the humans, not an online posterior over the observer robot's own actuation-noise parameter.
+
+**Implication for our positioning.** This paper is a particularly relevant precedent for the pathway "pose uncertainty can propagate into Bayesian intention prediction." It makes that interaction an explicit known concern, rather than an unexplored conceptual possibility. It does not, based on the formulation and experiments inspected, resolve the more specific observer-side self-motion problem in this repository. We should therefore describe our project as a controlled investigation of one such coupling, not as the first work to connect localization uncertainty and intent inference.
+
+### Updated formulation-level conclusion
+
+The focused search has now established these distinctions:
+
+- Nikolaidis et al. (2017) jointly infer teammate mode and adaptability, with robot configuration treated as observable in the MOMDP formulation.
+- Verhees et al. (2026) perform Bayesian intention prediction in multi-robot settings and explicitly identify residual robot-pose uncertainty propagating into intent prediction as an open evaluation issue; their experiments use fixed cameras and known static robot poses.
+- Localization and SLAM work already treats uncertain robot motion and pose estimation.
+- POMDP/I-POMDP frameworks can represent stochastic transitions, partial observations, and latent models of other agents.
+- The present project explicitly represents a discrete observer-side execution-noise hypothesis together with observer position and teammate type, then evaluates the consequences in a controlled grid-world.
+
+The defensible contribution statement remains:
+
+> This project empirically studies how explicitly representing the observing robot's own motion-execution uncertainty, jointly with its position and a position-reactive teammate type, affects teammate inference and coordination in a controlled ad hoc teamwork environment.
+
+This is a description of the implemented research question and scope, not a priority claim. The literature review remains targeted rather than systematic; a definitive novelty assessment would require documented database searches, citation chaining, and full-text checks of additional work on joint localization and agent-intent inference.
+
+### Review note for the final report
+
+When citing Verhees et al. (2026), state both sides of the comparison: the authors explicitly flag pose uncertainty as a challenge for intention prediction, but their experiments assume fixed cameras and known static robot poses. Do not imply that they already estimate mobile-robot self-localization uncertainty, and do not imply that their open-challenge statement proves our approach is novel.
