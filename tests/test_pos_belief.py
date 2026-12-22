@@ -205,3 +205,30 @@ def test_corner_wall_bump_preserves_position_and_updates_noise_belief():
     assert np.allclose(f.pos_marginal(), [1.0, 0.0, 0.0, 0.0])
     assert np.allclose(f.nu_posterior(), [5.0 / 8.0, 3.0 / 8.0])
     assert np.isclose(f.b.sum(), 1.0)
+
+
+
+def test_maximum_noise_filter_uses_observed_executed_action_not_command():
+    """At nu=1, random execution noise removes dependence on the command.
+
+    With exact action perception (rho=0), observing UP identifies the executed
+    action even when the commanded action was RIGHT.
+    """
+    size = 3
+    teammate = _UniformTeammate()
+    f = PosJointBelief(
+        {"uniform": teammate}, (1.0,), SlipNoise("random"), 0.0, size
+    )
+    f.reset((1, 1))
+
+    obs_prev = Observation(mate=(2, 2), items=(None,), t=0)
+    obs_next = Observation(
+        mate=(2, 2), items=(None,), t=1, perceived_real=UP
+    )
+    f.update(RIGHT, obs_prev, obs_next)
+
+    expected = np.zeros(size * size)
+    expected[0 * size + 1] = 1.0  # UP from the centre cell (1, 1).
+    assert np.allclose(f.pos_marginal(), expected)
+    assert np.allclose(f.nu_posterior(), [1.0])
+    assert np.isclose(f.b.sum(), 1.0)
