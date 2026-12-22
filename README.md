@@ -29,7 +29,7 @@ ahtnoise/
   agents/       oracle, joint, joint-without-item-fixes, fixed-noise, perception-trusting, type-only
   runner.py     episode runner (agent assumptions can differ from the truth)
 experiments/    simulation, robustness, analysis, and figure-generation scripts
-tests/          79 automated tests
+tests/          87 automated tests
 results/        raw CSV results and figures
 docs/           report, findings, literature gap table, claims and limitations
 ```
