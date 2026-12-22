@@ -214,3 +214,106 @@ The equation-level comparison strengthens the following careful assessment:
 The defensible research question is consequently narrower than the original gap statement: **in this controlled AHT setting, does explicitly estimating the observing robot's own motion-execution uncertainty, jointly with its position and a position-reactive teammate type, improve teammate inference and coordination compared with filters that omit or mis-handle that observer-side uncertainty?**
 
 This is an empirical question supported by the current testbed experiments. It is not yet a claim of a new general framework or priority over all related work.
+
+
+---
+
+## Adjacent robotics literature: self-motion uncertainty, localization, and intent inference
+
+The AHT papers above are not the only relevant literature. A second search branch is necessary because robotics papers may discuss the same underlying uncertainty without using the term *ad hoc teamwork*. In particular, work on action/actuator models, odometry, localization, and intent inference provides important adjacent foundations.
+
+### 1. Stone et al. — From Pixels to Multi-Robot Decision-Making: A Study in Uncertainty (2006)
+
+[Robotics and Autonomous Systems, DOI: 10.1016/j.robot.2006.05.010](https://doi.org/10.1016/j.robot.2006.05.010)
+
+This is a particularly relevant robotics precedent. The paper explicitly identifies uncertainty in a robot's sensor model, action model, and location. Its ASAMI method learns sensor and actuator/action models from observations and commanded motion, while Monte Carlo localization maintains a probability distribution over the robot's pose. The paper also studies planning and decision-making under the resulting uncertainty in a collaborative and adversarial multi-robot setting.
+
+**Overlap.** It directly establishes that a robot's own action model can be uncertain, that this uncertainty propagates into self-localization, and that action and sensor models can be learned. It is closer to our observer-side motion uncertainty than the AHT papers discussed above.
+
+**Difference.** The work focuses on learning/calibrating the robot's own sensor and actuator models and using them for localization and planning. It does not, in the inspected sections, jointly infer a discrete teammate behavioural type whose action likelihood depends on the observer's uncertain position.
+
+**Implication.** We must not imply that modelling the observer's own action uncertainty or propagating it into localization is new. The narrower question is how this self-motion uncertainty affects inference about another agent's behaviour, particularly when that behaviour is position-reactive.
+
+### 2. Street, Mansouri, and Lacerda — Formal Modelling for Multi-Robot Systems Under Uncertainty (2023)
+
+[Current Robotics Reports, DOI: 10.1007/s43154-023-00104-0](https://doi.org/10.1007/s43154-023-00104-0)
+
+This review distinguishes outcome uncertainty, partial observability, temporal uncertainty, and uncertainty caused by robot interactions. It notes that stochastic action outcomes can arise from navigation failures and that imperfect localization and sensing lead robots to maintain beliefs over the true state and other robots.
+
+**Overlap.** It provides a useful taxonomy for describing the uncertainty sources in our project and emphasizes the modelling trade-off between faithful execution dynamics and tractable multi-robot models.
+
+**Difference.** It is a formal-modelling review, not a method for online inference of observer-side execution-noise parameters coupled to teammate behavioural types.
+
+**Implication.** Use its taxonomy to distinguish execution-outcome uncertainty from partial observability and temporal uncertainty in the report. Do not conflate all three under the generic label "robot noise".
+
+### 3. Panigrahi and Bisoy — Localization Strategies for Autonomous Mobile Robots: A Review (2021/2022)
+
+[Journal of King Saud University Computer and Information Sciences, DOI: 10.1016/j.jksuci.2021.02.015](https://doi.org/10.1016/j.jksuci.2021.02.015)
+
+This review surveys probabilistic localization, Markov localization, Kalman filtering, SLAM, and other approaches. It explains that odometry and sensor information are combined to track robot position and that uncertainty in motion can cause position uncertainty to grow.
+
+**Overlap.** It reinforces the established relationship between uncertain motion, odometry, and self-localization.
+
+**Difference.** It does not address teammate-type inference or ad hoc teamwork as its central problem.
+
+**Implication.** It is background for the localization component, not a direct novelty comparator.
+
+### 4. Jain and Argall — Recursive Bayesian Human Intent Recognition in Shared-Control Robotics (IROS 2018)
+
+[IEEE/RSJ IROS, DOI: 10.1109/IROS.2018.8593811](https://doi.org/10.1109/IROS.2018.8593811)
+
+This work formulates human goal/intent inference as recursive Bayesian filtering. It combines contextual observations with goal-directed user actions and maintains a posterior over candidate goals as new evidence arrives.
+
+**Overlap.** It is a useful precedent for Bayesian inference of another agent's intent from observed actions, including uncertainty over the inferred goal.
+
+**Difference.** Its focus is shared-control human intent inference, not the observer robot's own uncertain action execution jointly estimated with its pose and the human's intent. The paper does not establish the exact observer-side execution-noise coupling investigated here.
+
+**Implication.** It supports the general idea of probabilistic intent inference from behaviour, but it is not a direct comparison for the self-motion uncertainty mechanism.
+
+### 5. Farinelli et al. — Dealing with Perception Errors in Multi-Robot System Coordination (IJCAI 2007)
+
+[IJCAI 2007 proceedings](https://www.ijcai.org/proceedings/2007/337)
+
+This paper addresses sensing uncertainty at the coordination level. Robots attach information about the environmental features that triggered an activity to coordination messages; later information from the team can be combined to re-evaluate the expected utility of an ongoing action.
+
+**Overlap.** It establishes that perception errors can affect multi-robot coordination decisions and that uncertainty can be handled at the coordination layer.
+
+**Difference.** It does not estimate the observer's own motion-execution parameter or jointly infer a teammate behavioural type using a Bayesian filter of the form used in this project.
+
+**Implication.** It is relevant background for the consequences of perception errors in coordination, but not a direct algorithmic comparator.
+
+## What this second literature branch changes
+
+The self-motion/localization literature makes one point especially clear: **observer-side action-model uncertainty and its effect on self-localization are established robotics problems**. Stone et al. (2006) is a particularly important precedent because it covers action-model uncertainty, sensor-model uncertainty, probabilistic localization, and multi-robot decision-making in one system.
+
+The more specific question remaining for this project is the coupling between that observer-side uncertainty and inference about another agent:
+
+- The robot's commanded action is not necessarily the executed action.
+- The robot's perception of its own execution may also be uncertain.
+- This changes its belief over its own position.
+- If teammate behaviour is position-reactive, uncertainty in the robot's position changes the likelihood assigned to the teammate's observed behaviour.
+- The project asks whether estimating the observer-side motion-noise hypothesis jointly with position and teammate type improves inference and task performance in the testbed.
+
+This is a plausible intersection of established research areas. The papers reviewed here do not establish that the intersection is novel; a broader search is still required, especially for joint localization-and-intent estimation, belief-space planning with other-agent models, and multi-robot state estimation under uncertain odometry.
+
+## Updated gap statement
+
+A cautious statement that reflects both literature branches is:
+
+> Prior work has studied ad hoc teammate modelling, inference under partial or noisy observations, Bayesian estimation of execution errors in observed actors, and probabilistic modelling of a robot's own action and localization uncertainty. This project studies their intersection in a controlled ad hoc teamwork setting: it explicitly represents the observing robot's motion-execution uncertainty alongside its position and a position-reactive teammate type, and evaluates how that representation affects teammate inference and coordination.
+
+This is a statement of the project's scope and research question, not a claim of priority or a first-of-its-kind method.
+
+## Search limitations and next checks
+
+The sources above were checked at the abstract and selected full-text-section level. The Stone et al. paper was inspected particularly closely for its action-model learning, localization, and planning sections. The Street et al. and Panigrahi–Bisoy papers are reviews and should be used for taxonomy and references, not as primary evidence of a specific inference method.
+
+Before a novelty statement is attempted, search and inspect primary papers on:
+
+1. Joint localization and human/robot intent inference where the observer's own odometry or action model is uncertain.
+2. Multi-robot belief-space planning with uncertain self-motion and explicit models of teammate policies.
+3. Bayesian online identification of a robot's own actuator dynamics while simultaneously estimating another agent's goals, policy, or type.
+4. Ad hoc teamwork under uncertain transition models, including papers that treat transition uncertainty as known, unknown, or learnable.
+5. Follow-on work citing Stone et al. (2006), CITS, GEM, and the AHT partial-observability papers.
+
+The present search is a targeted scoping search, not a systematic review. Search terms, databases, date cut-offs, inclusion criteria, and citation chaining would need to be documented for a systematic claim.
