@@ -85,6 +85,7 @@ The commands overwrite the corresponding result files. Run them from the reposit
 
 ## Documentation
 - [docs/claims_and_limitations.md](docs/claims_and_limitations.md): what the data do and do not support
+- [docs/mathematical_formulation.md](docs/mathematical_formulation.md): expanded joint Bayesian update and environment-specific item-pickup observation constraint
 - [docs/related_work_gap.md](docs/related_work_gap.md): partial literature table (to be verified)
 - [docs/findings_step3.md](docs/findings_step3.md), [findings_step4.md](docs/findings_step4.md), [findings_step5.md](docs/findings_step5.md): development log of results
 
