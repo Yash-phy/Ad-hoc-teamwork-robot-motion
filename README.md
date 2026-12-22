@@ -8,17 +8,16 @@ the experiments and report built on them.
 
 **Full report:** [docs/report.pdf](docs/report.pdf)
 
-## Key results (simulation only, 100 paired episodes per condition)
-- For a position-reactive teammate, noise-unaware type inference collapses (identification accuracy 0.98 to 0.01
-  as slip rate goes 0 to 0.4), and its belief gets *worse* with more evidence.
-- The joint filter keeps identification near 0.98 and finishes 2 to 5 steps faster than the baselines.
-- The advantage survives moderate model misspecification.
-- Inferring the slip rate itself adds little; about 2.4 of the planning-gain steps come from item-pickup
-  position fixes specific to this environment.
-- The method is a special case of an interactive-POMDP belief update. The contribution is the question and the
-  controlled analysis, not a new algorithm. Novelty of the question has **not** been verified by a full literature review.
+## Key results (simulation only; 100 paired episodes per condition)
+- For a position-reactive teammate (follower), type-only inference degrades sharply as the robot's slip rate increases: identification accuracy falls from 0.98 at \(\nu=0\) to 0.01 at \(\nu=0.4\). Its posterior belief also deteriorates over time as motion-estimation errors accumulate.
+- The joint filter maintains identification accuracy near 0.98 across the tested slip rates. It reduces task completion time relative to the type-only and perception-trusting baselines, with gains depending on the noise condition and baseline.
+- The advantage persists across the tested model-misspecification conditions, including an out-of-grid slip rate, an incorrect slip model, perception-noise mismatch, and an unseen teammate type.
+- Explicitly inferring the slip rate adds little over a fixed-noise filter. Approximately 2.4 steps of the planning improvement come from item-pickup position corrections, which are specific to this environment.
+- The filter is a special case of an interactive-POMDP belief update. The contribution is the research question and controlled empirical analysis, not a new inference algorithm. Novelty of the question has **not** been verified by a full literature review.
 
 ![Performance and identification](docs/figures/fig_step4_performance_and_identification.png)
+
+*Error bars show approximate 95% intervals, calculated as 1.96 standard errors.*
 
 ## Repository layout
 ```
