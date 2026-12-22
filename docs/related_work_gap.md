@@ -120,13 +120,13 @@ with a latent execution parameter `nu` jointly inferred with robot position and 
 
 ### 5. Interactive POMDP — Gmytrasiewicz and Doshi (2005)
 
-**Problem and representation.** I-POMDPs extend POMDPs to multi-agent settings by including models of other agents in the interactive state. Beliefs cover physical state and other-agent models and are updated using Bayesian reasoning; models can include other agents' beliefs and can be nested.
+**Problem and representation.** I-POMDPs extend POMDPs by including models of other agents in the interactive state. The paper defines a POMDP transition kernel \`T_i(s',a_i,s)\` and observation kernel \`O_i(s',a_i,o_i)\`, and gives the standard Bayesian state-belief update. Interactive beliefs then combine physical state and models of other agents, potentially including beliefs and capabilities.
 
-**Overlap.** This is the broadest formal precedent. It already establishes that Bayesian beliefs can combine environmental state and models/types of other agents. Therefore, neither joint physical-state/teammate-model belief nor Bayesian updating over such a joint state can be claimed as a new general idea.
+**Overlap.** This is the broadest framework-level precedent. It establishes both stochastic action consequences/observations in POMDPs and joint beliefs over physical state and other-agent models. In its tiger-domain example, the paper explicitly compares a POMDP with a static transition-noise factor against an I-POMDP that models the other agent explicitly.
 
-**Difference relevant here.** The present repository uses a finite, explicit factorization over robot position, a discrete teammate type, and a discrete observer-side motion-noise parameter. I-POMDP is a general framework, not the same finite filter or empirical question. But an I-POMDP agent model/transition specification could in principle encode uncertainty about the observing agent's own dynamics. Consequently, the candidate contribution must be framed as a particular modelling choice, tractable filter, and controlled empirical analysis—not as something outside the representational scope of I-POMDPs.
+**Difference relevant here.** The paper's noise example represents an external agent's influence as a known noise factor folded into the transition model; it does not estimate a latent parameter describing the observing agent's own command-to-executed-action reliability. The standard POMDP transition kernel could encode stochastic consequences of the observer's actions, and the observation kernel could encode noisy observations, but this is representational capacity—not a demonstrated method for jointly identifying an unknown observer-side execution-noise parameter, robot position, and teammate type in the present AHT setting.
 
-**Implication.** The report should explicitly acknowledge I-POMDPs as a framework-level antecedent and explain why this project's simpler finite-state model is appropriate for its question.
+**Implication.** We must acknowledge that POMDP/I-POMDP machinery can represent stochastic transitions and observations, and I-POMDPs can jointly model physical state and other agents. Any contribution must be framed as the explicit latent parameterization, finite filtering implementation, and empirical study, not as inventing stochastic action models or joint beliefs.
 
 ### 6. GEM — Ramakrishnan et al. (2021)
 
@@ -172,3 +172,45 @@ The defensible contribution at this stage is therefore an **empirical and modell
 6. Search forward citations and adjacent robotics literature using terms such as *odometry uncertainty*, *actuation uncertainty*, *self-motion uncertainty*, *action execution model*, *joint localization and intent inference*, and *observer-side dynamics uncertainty*.
 
 Until these checks are complete, retain the provisional wording above and avoid "first", "novel framework", or "no prior work" claims.
+
+
+## Equation-level findings from the focused full-text checks
+
+This subsection records several important clarifications obtained by inspecting the mathematical/model sections rather than relying on abstracts.
+
+### CITS: noisy observations are explicitly modelled, but not as a latent self-actuation parameter
+
+Section 4.2.2 states that each player's observations of the game state may be independently noisy and that players may use private value functions. The paper bounds the discrepancy between noisy state/value estimates by a known constant \(\epsilon\). Section 4.2.3 then explains that explicitly incorporating the exact noise distribution into Bayesian updates would be impractical in its setting because it induces an infinite hierarchy and requires knowing the noise distribution. The authors instead use tempered updates based on action loss and a temperature schedule.
+
+Crucially, the experiments state that agents have complete knowledge of the environment and of the actions taken by the other player. The paper's noise is therefore not the same as the repository's observer-side command-to-execution uncertainty. However, it is a close precedent for the broader phenomenon that noisy state information can distort teammate/capability inference and that hard updates can be brittle.
+
+**Correction to the earlier draft:** it was too vague to say only that CITS considers "noisy observations". Its exact treatment is bounded disagreement in state observations and private value estimates, with tempered capability-belief updates—not a latent observer actuation-noise posterior.
+
+### I-POMDP: stochastic transition and observation kernels are already standard
+
+The 2005 paper defines the POMDP transition kernel \(T_i\) and observation kernel \(O_i\), and gives the Bayesian belief update over physical state. It then extends the state representation to include models of other agents. It also discusses a "POMDP with noise" where an external agent's influence is folded into a static transition model, contrasting this with explicit modelling of that other agent in an I-POMDP.
+
+This establishes that stochastic action consequences, noisy observations, and joint beliefs over physical state and other-agent models are all established concepts. It does **not** demonstrate the specific inference task in this repository: estimating a latent parameter for the observing robot's own action-execution channel jointly with its position and teammate type. A known stochastic transition kernel is not the same as identifying an unknown transition/noise parameter online.
+
+### GEM: latent execution noise is inferred, but for the observed actor
+
+GEM explicitly estimates the actor's blind-spot vector and execution-noise parameter from demonstrations. Its paper reports that execution-noise estimation can be difficult: in one gridworld experiment, the true actor noise was 10%, but the most likely inferred value was 40%; the authors discuss the need for regularization and informative priors. They also show that modelling noise can improve blind-spot inference when action demonstrations are noisy.
+
+This is a useful methodological warning for our own project: posterior estimates of execution noise should not be treated as automatically calibrated merely because the model includes a noise variable. Our results should continue to report estimation error and performance separately.
+
+### ATPO: partial observability is a different uncertainty channel
+
+The full ECAI paper specifies that the environment state is partially observable, teammate actions are unavailable, and the ad hoc agent has no reward signal for learning the task. It uses prior POMDP models and histories of environmental observations to infer task and teammate behaviour. This is strong precedent for teammate inference from indirect evidence, but its stated problem is not explicit inference of the observer's own command-to-execution noise.
+
+## Revised synthesis and research implication
+
+The equation-level comparison strengthens the following careful assessment:
+
+- **CITS** is a close precedent for capability/teammate inference under noisy state observations. Its noise model and tempered update are different from explicit online inference over the observer's own motion-execution parameter.
+- **I-POMDP/POMDP** provides the general probabilistic machinery for stochastic transitions, observations, and beliefs over physical state plus other-agent models. Our work cannot claim those foundations as novel.
+- **GEM** already infers latent execution noise, but attributes it to the actor being observed and uses demonstration/error-label evidence; it does not solve the observer's self-motion uncertainty coupled to teammate inference.
+- **ATPO** addresses partial observability and indirect teammate evidence, not the same observer-side action execution channel.
+
+The defensible research question is consequently narrower than the original gap statement: **in this controlled AHT setting, does explicitly estimating the observing robot's own motion-execution uncertainty, jointly with its position and a position-reactive teammate type, improve teammate inference and coordination compared with filters that omit or mis-handle that observer-side uncertainty?**
+
+This is an empirical question supported by the current testbed experiments. It is not yet a claim of a new general framework or priority over all related work.
