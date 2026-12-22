@@ -101,8 +101,10 @@ def mean_steps(frame, group_columns):
 
 def summarize_b(frame):
     by_rho = mean_steps(frame, ("rho", "agent"))
-    by_items = mean_steps(frame[frame["rho"] == 0.2], ("n_items", "agent"))
-    return by_rho, by_items
+    # The findings compare item counts averaged across all four rho settings.
+    by_items_all_rho = mean_steps(frame, ("n_items", "agent"))
+    by_items_at_rho_02 = mean_steps(frame[frame["rho"] == 0.2], ("n_items", "agent"))
+    return by_rho, by_items_all_rho, by_items_at_rho_02
 
 
 def summarize_c(frame):
@@ -128,20 +130,23 @@ def main():
     n_c = validate_dataset(c, "C", ("cond", "mate", "agent", "seed"), expected_keys_c())
     print(f"validation: B={n_b:,} episodes (complete design), C={n_c:,} episodes (complete design) -> OK\n")
 
-    b_rho, b_items = summarize_b(b)
+    b_rho, b_items_all_rho, b_items_rho_02 = summarize_b(b)
     print("B. Sensitivity: mean completion steps by perception noise")
     print(b_rho.pivot(index="rho", columns="agent", values="mean_steps")
           .reindex(columns=AGENTS_B).round(3).to_string())
-    print("\nB. At rho=0.2: mean completion steps by number of items")
-    print(b_items.pivot(index="n_items", columns="agent", values="mean_steps")
+    print("\nB. Mean completion steps by number of items (averaged across all rho)")
+    print(b_items_all_rho.pivot(index="n_items", columns="agent", values="mean_steps")
+          .reindex(columns=AGENTS_B).round(3).to_string())
+    print("\nB. Mean completion steps by number of items at rho=0.2")
+    print(b_items_rho_02.pivot(index="n_items", columns="agent", values="mean_steps")
           .reindex(columns=AGENTS_B).round(3).to_string())
 
     rho_wide = b_rho.pivot(index="rho", columns="agent", values="mean_steps")
     print("\nB. Joint advantage over perception-trusting baseline (steps)")
     for rho in (0.2, 0.5, 0.8):
         print(f"rho={rho:.1f}: {rho_wide.loc[rho, 'percep_trust'] - rho_wide.loc[rho, 'joint']:.3f}")
-    item_wide = b_items.pivot(index="n_items", columns="agent", values="mean_steps")
-    print("\nB. Joint advantage over type-only and item-mask gain (steps)")
+    item_wide = b_items_all_rho.pivot(index="n_items", columns="agent", values="mean_steps")
+    print("\nB. Joint advantage over type-only and item-mask gain (steps; averaged across rho)")
     for count in ITEM_COUNTS_B:
         adv = item_wide.loc[count, "type_only"] - item_wide.loc[count, "joint"]
         mask = item_wide.loc[count, "joint_nomask"] - item_wide.loc[count, "joint"]
