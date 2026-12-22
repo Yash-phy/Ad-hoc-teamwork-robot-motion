@@ -5,7 +5,7 @@
 ## Scope and terminology
 
 This project studies a specific inference problem in a simulated ad hoc teamwork setting. The observing robot maintains a joint belief over its position, teammate behavioural type, and its **own** motion-execution noise:
-`b_t(x, \\theta, \\nu)`.
+`b_t(x, theta, nu)`.
 
 The distinction between error sources matters:
 
