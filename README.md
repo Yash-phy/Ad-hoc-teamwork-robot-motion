@@ -9,7 +9,7 @@ the experiments and report built on them.
 **Full report:** [docs/report.pdf](docs/report.pdf)
 
 ## Key results (simulation only; 100 paired episodes per condition)
-- For a position-reactive teammate (follower), type-only inference degrades sharply as the robot's slip rate increases: identification accuracy falls from 0.98 at \(\nu=0\) to 0.01 at \(\nu=0.4\). Its posterior belief also deteriorates over time as motion-estimation errors accumulate.
+- For a position-reactive teammate (follower), type-only inference degrades sharply as the robot's slip rate increases: identification accuracy falls from 0.98 when there is no slip to 0.01 at a slip rate of 0.4. Its posterior belief also deteriorates over time as motion-estimation errors accumulate.
 - The joint filter maintains identification accuracy near 0.98 across the tested slip rates. It reduces task completion time relative to the type-only and perception-trusting baselines, with gains depending on the noise condition and baseline.
 - The advantage persists across the tested model-misspecification conditions, including an out-of-grid slip rate, an incorrect slip model, perception-noise mismatch, and an unseen teammate type.
 - Explicitly inferring the slip rate adds little over a fixed-noise filter. Approximately 2.4 steps of the planning improvement come from item-pickup position corrections, which are specific to this environment.
