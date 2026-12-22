@@ -28,7 +28,7 @@ ahtnoise/
   agents/       oracle, joint, joint-without-item-fixes, fixed-noise, perception-trusting, type-only
   runner.py     episode runner (agent assumptions can differ from the truth)
 experiments/    simulation, robustness, analysis, and figure-generation scripts
-tests/          87 automated tests
+tests/          91 automated tests
 results/        raw CSV results and figures
 docs/           report, findings, literature gap table, claims and limitations
 ```
@@ -58,9 +58,11 @@ python -m experiments.analyze_step5
 python -m experiments.make_figure4
 ```
 
+The Step 4 paired bootstrap analysis explicitly matches each agent's runs by teammate and seed,
+and rejects missing, duplicate, or null episode keys before computing confidence intervals.
 The Step 5 analysis matches episodes by (agent, teammate, noise level, seed), checks for missing
-or duplicate episodes, and verifies that all shared outcome fields agree. It does not rely on CSV
-row order.
+or duplicate episodes, and verifies that all shared outcome fields agree. Neither analysis relies
+on CSV row order.
 
 ## Reproduce the robustness experiments
 
