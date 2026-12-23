@@ -146,6 +146,7 @@ The robustness analyzer validates the expected episode design and regenerates su
 
 | Document | What it contains |
 |---|---|
+| [Architecture and inference flow](docs/architecture.md) | How the simulator, belief filters, agents, and experiments connect |
 | [Mathematical formulation](docs/mathematical_formulation.md) | Joint Bayesian update, likelihood terms, and simulator-specific item-pickup constraint |
 | [Step 3 findings](docs/findings_step3.md) | Initial experiments and the redesign that exposed the relevant ambiguity |
 | [Step 4 findings](docs/findings_step4.md) | Main results, sensitivity analysis, and model-misspecification experiments |
