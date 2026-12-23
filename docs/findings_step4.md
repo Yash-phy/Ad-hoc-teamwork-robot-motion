@@ -32,6 +32,8 @@ Joint's nu estimate is biased toward the grid middle (true 0/.1/.2/.3/.4 -> .07/
  rho underestimated    +2.13          +2.82               +3.98
  rho overestimated     +0.92          +3.00               +5.20
  unseen teammate type  +1.62          +2.22               +4.51
+
+These are descriptive differences in mean completion steps over 60 episodes per cell. No paired confidence intervals or significance tests are reported for experiment C; the table supports a comparison of observed means, not an inferential claim.
 Unseen types: 'yielding' is mapped to nearest (59/60), 'farthest' mostly to random (38/60).
 
 ## Caveats
