@@ -1,54 +1,124 @@
-# ahtnoise: Disambiguating Teammate Behavior and Robot Motion Error in Ad Hoc Teamwork
+# ahtnoise: Disambiguating Teammate Behaviour and Robot Motion Error in Ad Hoc Teamwork
 
-A small simulation study. In ad hoc teamwork a robot infers what kind of teammate it has from the
-teammate's behaviour. If the robot's *own* motion is noisy and only noisily perceived, a surprising
-teammate action may be caused by the robot's own error. This repository contains a grid-world
-simulator, a joint Bayes filter over (own position, teammate type, slip rate), several baselines, and
-the experiments and report built on them.
+[![Tests](https://github.com/Yash-phy/Ad-hoc-teamwork-robot-motion/actions/workflows/tests.yml/badge.svg)](https://github.com/Yash-phy/Ad-hoc-teamwork-robot-motion/actions/workflows/tests.yml)
+![Python 3.11](https://img.shields.io/badge/Python-3.11-blue)
+![License: MIT](https://img.shields.io/badge/License-MIT-green)
 
-**Full report:** [docs/report.pdf](docs/report.pdf)
+**A simulation study of how an observing robot's own motion uncertainty can distort its inference about a position-reactive teammate.**
 
-## Key results (simulation only)
-- For a position-reactive teammate (follower), type-only inference degrades sharply as the robot's slip rate increases: identification accuracy falls from 0.98 when there is no slip to 0.01 at a slip rate of 0.4. Its posterior belief also deteriorates over time as motion-estimation errors accumulate.
-- The joint filter maintains identification accuracy near 0.98 across the tested slip rates. It reduces task completion time relative to the type-only and perception-trusting baselines, with gains depending on the noise condition and baseline.
-- The advantage persists across the tested model-misspecification conditions, including an out-of-grid slip rate, an incorrect slip model, perception-noise mismatch, and an unseen teammate type.
-- Explicitly inferring the slip rate adds little over a fixed-noise filter. Approximately 2.4 steps of the planning improvement come from item-pickup position corrections, which are specific to this environment.
-- The filter is a special case of an interactive-POMDP belief update. The contribution is the research question and controlled empirical analysis, not a new inference algorithm. Novelty of the question has **not** been verified by a full literature review.
+In ad hoc teamwork, a robot must infer how an unfamiliar teammate behaves while coordinating without a pre-agreed protocol. But an unexpected teammate action is not necessarily evidence of a different teammate policy: the observing robot may itself have moved differently from commanded, or may have mis-perceived its own executed motion.
 
-![Performance and identification](docs/figures/fig_step4_performance_and_identification.png)
+This project studies that ambiguity in a controlled grid world. It implements a finite Bayesian filter over the robot's **own position**, **teammate type**, and **own execution-noise parameter**, and compares it with noise-unaware and dead-reckoning baselines.
 
-*Error bars show approximate 95% intervals, calculated as 1.96 standard errors.*
+> **Scope:** This is a simulation study, not a new general inference framework. The filter is a finite instance of established Bayesian / interactive-POMDP-style belief updating. The project investigates the empirical consequences of explicitly representing observer-side motion uncertainty in this setting; it does not establish a verified novelty claim.
 
-## Repository layout
+## Research question
+
+**When a teammate's behaviour depends on the observing robot's true position, how does uncertainty in the robot's own motion execution and self-perception affect teammate-type inference and task performance?**
+
+The latent belief is
+
+\[
+b_t(x,\\theta,\\nu)
+= P(x_t=x,\\theta,\\nu \\mid h_t),
+\]
+
+where \(x\) is the robot's true position, \(\\theta\) is the teammate type, and \(\\nu\) is the robot's execution-noise parameter. The filter marginalizes over the unobserved executed action when updating this joint belief.
+
+## Inference pipeline
+
+The commanded action is not assumed to be the action that actually occurred. The filter reasons over possible executed actions, noisy self-observations, position transitions, and the likelihood of the teammate's movement under each hypothesized robot position and teammate type.
+
+```mermaid
+flowchart TD
+    A["Commanded action uₜ"] --> B["Execution model P(aₜ | uₜ, ν)"]
+    B --> C["Executed action aₜ"]
+    C --> D["Noisy self-perception P(oₜ | aₜ, ρ)"]
+    C --> E["Robot position transition P(xₜ₊₁ | xₜ, aₜ)"]
+    D --> F["Joint Bayesian update"]
+    E --> F
+    G["Teammate movement observation"] --> H["Teammate likelihood L(θ | xₜ)"]
+    H --> F
+    I["Previous belief bₜ(x, θ, ν)"] --> F
+    F --> J["Posterior bₜ₊₁(x, θ, ν)"]
+    J --> K["Position-aware planning"]
 ```
+
+The optional item-pickup observation constraint provides additional localization information in this particular simulator. It is analyzed separately from the motion-filter update and disabled in the no-item-fix ablation. See the [mathematical formulation](docs/mathematical_formulation.md) for the complete update and implementation correspondence.
+
+## Key findings
+
+<sub>All results below are from the simulated environments and tested conditions described in the documentation.</sub>
+
+| Finding | Result |
+|---|---|
+| **Follower identification** | Type-only accuracy falls from **0.98** at zero slip to **0.01** at slip parameter \(\\nu=0.4\); the joint filter stays around **0.98–0.99**. |
+| **Task completion** | For \(\\nu \\geq 0.1\), the joint filter reduces mean completion time by **3.96–5.58 steps** versus type-only inference in the Step 4 main experiment. All four paired 95% bootstrap intervals exclude zero. |
+| **Stronger baseline** | Against perception-trusting dead reckoning, the reduction is **2.06–5.03 steps** at \(\\rho=0.2\), \(\\nu \\geq 0.1\). |
+| **Time-resolved evidence** | For the follower at \(\\nu=0.3\), joint-filter posterior mass on the true type rises from **0.83** at step 3 to **0.98** at step 9; type-only falls from **0.69** to **0.34**. |
+| **What contributes to the gain** | A fixed-noise filter remains within about **0.5 steps** of the joint filter. About **2.4 steps** of the planning gain come from simulator-specific item-pickup localization corrections. |
+
+At \(\\nu=0\), type-only inference is marginally faster by 0.09 steps; performance claims above are therefore explicitly limited to the tested nonzero-slip conditions.
+
+### Main experiment figure
+
+![Step 4 performance and follower identification](docs/figures/fig_step4_performance_and_identification.png)
+
+*The left panel shows task completion averaged over four teammate types; the right panel shows end-of-episode identification for the position-reactive follower. Error bars show approximate 95% intervals calculated as 1.96 standard errors.*
+
+### Robustness experiments
+
+Two additional designs test sensitivity and model misspecification:
+
+- **Sensitivity (B):** 7,680 episodes across four self-perception-noise settings, three item counts, four teammate types, and four agents.
+- **Misspecification (C):** 5,280 episodes across six conditions, including an out-of-grid slip rate, wrong slip mode, perception-noise mismatch, and an unseen teammate type.
+
+The joint filter has lower mean completion time than the two noise-unaware baselines in the tested conditions. The misspecification contrasts are descriptive mean differences; paired confidence intervals are not reported for experiment C. Full results and qualifications are in [Step 4 findings](docs/findings_step4.md).
+
+## Repository structure
+
+```text
 ahtnoise/
-  env/          grid world, slip-noise model, partial observations
-  teammates/    teammate type library (nearest, follower, splitter, random, ...)
-  inference/    Bayes filters (type-only; position-aware joint filter)
-  agents/       oracle, joint, joint-without-item-fixes, fixed-noise, perception-trusting, type-only
-  runner.py     episode runner (agent assumptions can differ from the truth)
-experiments/    simulation, robustness, analysis, and figure-generation scripts
-tests/          91 automated tests
-results/        raw CSV results and figures
-docs/           report, findings, literature gap table, claims and limitations
+  env/          Grid world, slip-noise model, partial observations
+  teammates/    Hand-coded teammate policies
+  inference/    Type-only and position-aware Bayesian filters
+  agents/       Planner and compared agent variants
+  runner.py     Episode runner
+experiments/    Main simulations, robustness, analysis, figure generation
+tests/          Automated unit and experiment-analysis tests
+results/        Recorded CSV experiment outputs
+docs/
+  figures/      Generated result figures
+  findings_*.md Experiment findings and analysis
+  mathematical_formulation.md
+  claims_and_limitations.md
+  related_work_gap.md
+  reproducibility.md
+  research_refinement_log.md
+  report.pdf    Original report submitted with applications
 ```
 
-## Quick start
-Run from the repository root:
+## Getting started
+
+### Environment and tests
+
+Reference CI environment: Ubuntu with Python 3.11. Dependency ranges are declared in `requirements.txt`; they are compatibility bounds, not a fully pinned lockfile.
 
 ```bash
-python3 -m venv .venv
+python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 python -m pytest -v
 ```
 
-## Reproduce the main results
+The local test suite was last reported as **91 passing tests**. The GitHub Actions badge above reports the current workflow status.
 
-The main comparison uses 100 paired episodes for each agent/teammate/noise condition.
-Run the simulation twice with the same episode count and output paths: the first file is used
-for Step 4 aggregate analysis, and the second also stores per-step belief trajectories for Step 5.
+For environment details and reproducibility caveats, see [Reproducibility](docs/reproducibility.md).
+
+## Reproducing the experiments
+
+Run commands from the repository root. The main comparison uses 100 paired episodes per agent / teammate / noise condition.
 
 ```bash
 python -m experiments.run_main 100 results/step4_main.csv
@@ -58,13 +128,9 @@ python -m experiments.analyze_step5
 python -m experiments.make_figure4
 ```
 
-The Step 4 paired bootstrap analysis explicitly matches each agent's runs by teammate and seed,
-and rejects missing, duplicate, or null episode keys before computing confidence intervals.
-The Step 5 analysis matches episodes by (agent, teammate, noise level, seed), checks for missing
-or duplicate episodes, and verifies that all shared outcome fields agree. Neither analysis relies
-on CSV row order.
+The Step 4 analysis matches paired runs by episode identity and rejects missing, duplicate, or null keys before computing paired bootstrap intervals. Step 5 matches episodes by agent, teammate, noise level, and seed, then checks shared outcome fields. Neither analysis relies on CSV row order.
 
-## Reproduce the robustness experiments
+Run the robustness designs and their analysis with:
 
 ```bash
 python -m experiments.step4_robustness B
@@ -72,33 +138,32 @@ python -m experiments.step4_robustness C
 python -m experiments.analyze_robustness
 ```
 
-The analysis command validates the complete expected episode design, checks metrics and
-missing or duplicate episode keys, then regenerates the sensitivity and misspecification
-summaries directly from the CSV files. It does not rerun the simulations.
+The robustness analyzer validates the expected episode design and regenerates summaries from the CSV files; it does not rerun simulations. Design sizes are 40 episodes per condition for B and 60 for C. The scripts use fixed seeds, but bit-for-bit identity across software and hardware environments is not guaranteed.
 
-These commands regenerate the sensitivity (B) and model-misspecification (C) datasets at
-`results/step4_B.csv` and `results/step4_C.csv`. The scripts use fixed seeds; the episode counts
-are 40 per condition for B and 60 per condition for C. Re-run the corresponding analyses/report
-checks after regenerating these datasets before treating regenerated numbers as verified.
-
-All randomness is seeded; every agent in a comparison sees the same seeds.
-The commands overwrite the corresponding result files. Run them from the repository root.
-`results/step3_main.csv` is from an earlier teammate set (including a type later dropped) and is kept for the record.
+**Important:** experiment commands overwrite their configured result files. Preserve copies of previously analyzed CSVs before regenerating them. `results/step3_main.csv` is retained as an earlier experiment with a teammate set that was later revised; it should not be conflated with the Step 4 dataset.
 
 ## Documentation
-- [docs/claims_and_limitations.md](docs/claims_and_limitations.md): what the data do and do not support
-- [docs/research_refinement_log.md](docs/research_refinement_log.md): post-submission methodological, implementation, and analysis refinements
-- [docs/reproducibility.md](docs/reproducibility.md): reference Python environment, dependency bounds, CI, and reproduction guidance
-- [docs/mathematical_formulation.md](docs/mathematical_formulation.md): expanded joint Bayesian update and environment-specific item-pickup observation constraint
-- [docs/related_work_gap.md](docs/related_work_gap.md): partial literature table (to be verified)
-- [docs/findings_step3.md](docs/findings_step3.md), [findings_step4.md](docs/findings_step4.md), [findings_step5.md](docs/findings_step5.md): development log of results
+
+| Document | What it contains |
+|---|---|
+| [Mathematical formulation](docs/mathematical_formulation.md) | Joint Bayesian update, likelihood terms, and simulator-specific item-pickup constraint |
+| [Step 3 findings](docs/findings_step3.md) | Initial experiments and the redesign that exposed the relevant ambiguity |
+| [Step 4 findings](docs/findings_step4.md) | Main results, sensitivity analysis, and model-misspecification experiments |
+| [Step 5 findings](docs/findings_step5.md) | Time-resolved posterior evidence |
+| [Claims and limitations](docs/claims_and_limitations.md) | Supported conclusions and claims the data do not support |
+| [Related-work review](docs/related_work_gap.md) | Focused, non-systematic literature comparison; novelty remains unverified |
+| [Reproducibility](docs/reproducibility.md) | Reference environment, dependencies, CI, and rerun guidance |
+| [Research refinement log](docs/research_refinement_log.md) | Post-submission methodological, implementation, and analysis refinements |
+| [Original report](docs/report.pdf) | Historical report submitted with applications; retained unchanged |
 
 ## Limitations
-One small grid world, hand-coded teammates, hand-written planner, no learning, no real robot or humans,
-partial literature search.
+
+The study uses one 7 × 7 grid world, hand-coded stochastic teammates, and a hand-written planner. It does not include learned teammate models, continuous robot dynamics, physical-robot experiments, or human teammates. The teammate library is limited, and some types (notably nearest and splitter) remain confusable. The item-pickup localization factor is specific to this simulator. The literature review is targeted rather than systematic, so the novelty of the research question has not been established.
 
 ## Author
-Yash Sharma, independent work (2026).
+
+**Yash Sharma** · Independent research project · 2026
 
 ## License
-MIT (see LICENSE).
+
+MIT — see [LICENSE](LICENSE).
