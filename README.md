@@ -20,7 +20,7 @@ The latent belief is
 
 $
 b_t(x,\theta,\nu)
-= P(x_t=x,\theta,\nu \mid h_t),
+= P(x_t=x,\theta,\nu \mid h_t).
 $
 
 where $x$ is the robot's true position, $\theta$ is the teammate type, and $\nu$ is the robot's execution-noise parameter. The filter marginalizes over the unobserved executed action when updating this joint belief.
@@ -95,7 +95,7 @@ docs/
   related_work_gap.md
   reproducibility.md
   research_refinement_log.md
-  report.pdf    Original report submitted with applications
+  report.pdf    Original project report (earlier version)
 ```
 
 ## Getting started
@@ -154,7 +154,7 @@ The robustness analyzer validates the expected episode design and regenerates su
 | [Related-work review](docs/related_work_gap.md) | Focused, non-systematic literature comparison; novelty remains unverified |
 | [Reproducibility](docs/reproducibility.md) | Reference environment, dependencies, CI, and rerun guidance |
 | [Research refinement log](docs/research_refinement_log.md) | Post-submission methodological, implementation, and analysis refinements |
-| [Original report](docs/report.pdf) | Historical report submitted with applications; retained unchanged |
+| [Original project report](docs/report.pdf) | Earlier version of the project report; retained for reference |
 
 ## Limitations
 
