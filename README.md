@@ -18,10 +18,10 @@ This project studies that ambiguity in a controlled grid world. It implements a 
 
 The latent belief is
 
-$
+$$
 b_t(x,\theta,\nu)
 = P(x_t=x,\theta,\nu \mid h_t).
-$
+$$
 
 where $x$ is the robot's true position, $\theta$ is the teammate type, and $\nu$ is the robot's execution-noise parameter. The filter marginalizes over the unobserved executed action when updating this joint belief.
 
