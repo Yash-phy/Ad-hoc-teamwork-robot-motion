@@ -35,6 +35,30 @@ STYLES = {
     "percep_trust": {"color": "tab:orange", "linestyle": "-", "marker": "v"},
     "type_only": {"color": "tab:red", "linestyle": "-", "marker": "^"},
 }
+# The three strongest methods can overlap near posterior probability 1.
+# Give them distinct line patterns and staggered markers without changing data.
+POSTERIOR_STYLES = {
+    "joint": {
+        "color": "tab:blue", "linestyle": "-", "marker": "o",
+        "markevery": (0, 7), "zorder": 5,
+    },
+    "joint_nomask": {
+        "color": "tab:purple", "linestyle": "--", "marker": "D",
+        "markevery": (2, 7), "zorder": 4,
+    },
+    "fixed_noise": {
+        "color": "tab:green", "linestyle": "-.", "marker": "s",
+        "markevery": (4, 7), "zorder": 3,
+    },
+    "percep_trust": {
+        "color": "tab:orange", "linestyle": "-", "marker": "v",
+        "markevery": (1, 7), "zorder": 2,
+    },
+    "type_only": {
+        "color": "tab:red", "linestyle": ":", "marker": "^",
+        "markevery": (3, 7), "zorder": 1,
+    },
+}
 
 
 def load_csv(path: Path, required: set[str]) -> pd.DataFrame:
@@ -171,17 +195,19 @@ def plot_posterior_over_time(step5: pd.DataFrame) -> None:
         )
         half_width = 1.96 * sem
         steps = np.arange(1, max_length + 1)
-        style = STYLES[agent]
+        style = POSTERIOR_STYLES[agent]
         ax.plot(
-            steps, means, label=agent, linewidth=1.8,
+            steps, means, label=agent, linewidth=2.0,
             color=style["color"], linestyle=style["linestyle"],
-            marker=style["marker"], markevery=max(1, max_length // 8),
-            markersize=5,
+            marker=style["marker"], markevery=style["markevery"],
+            markersize=5, markerfacecolor="white", markeredgewidth=1.1,
+            zorder=style["zorder"],
         )
         ax.fill_between(
             steps, np.maximum(0, means - half_width),
             np.minimum(1, means + half_width),
-            color=style["color"], alpha=0.10, linewidth=0,
+            color=style["color"], alpha=0.08, linewidth=0,
+            zorder=style["zorder"] - 1,
         )
 
     ax.set(
