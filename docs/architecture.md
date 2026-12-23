@@ -36,13 +36,285 @@ The separation matters: the commanded action is an input to the execution model,
 
 The position-aware filter represents uncertainty over:
 
-- (x_t): the observing robot's true grid position;
-- (	heta): the teammate's behavioural type;
+- `$x_t# Architecture and inference flow
+
+This document describes how the simulator, Bayesian filters, agents, and experiment scripts fit together. It is a guide to the current implementation, not a specification of a more general robotics system.
+
+## 1. System overview
+
+The project separates the simulated world from the observing agent's inference. The environment samples the robot's actual motion and generates observations. The agent receives the commanded action and available observations, updates its belief, and selects its next action.
+
+```mermaid
+flowchart LR
+    subgraph World["Simulated environment"]
+        W["Grid world and item state"]
+        N["Execution-noise model"]
+        P["Partial / noisy observations"]
+        T["Teammate policy"]
+        W --> N
+        N --> P
+        W --> T
+    end
+
+    subgraph Agent["Observing robot"]
+        B["Belief update"]
+        A["Agent / planner"]
+        B --> A
+    end
+
+    P --> B
+    T --> B
+    A -->|"commanded action"| N
+    A -->|"position / task decisions"| W
+```
+
+The separation matters: the commanded action is an input to the execution model, not a guarantee about the action that occurred.
+
+## 2. Joint belief update
+
+The position-aware filter represents uncertainty over:
+
+: the observing robot's true grid position;
+- `$\\theta# Architecture and inference flow
+
+This document describes how the simulator, Bayesian filters, agents, and experiment scripts fit together. It is a guide to the current implementation, not a specification of a more general robotics system.
+
+## 1. System overview
+
+The project separates the simulated world from the observing agent's inference. The environment samples the robot's actual motion and generates observations. The agent receives the commanded action and available observations, updates its belief, and selects its next action.
+
+```mermaid
+flowchart LR
+    subgraph World["Simulated environment"]
+        W["Grid world and item state"]
+        N["Execution-noise model"]
+        P["Partial / noisy observations"]
+        T["Teammate policy"]
+        W --> N
+        N --> P
+        W --> T
+    end
+
+    subgraph Agent["Observing robot"]
+        B["Belief update"]
+        A["Agent / planner"]
+        B --> A
+    end
+
+    P --> B
+    T --> B
+    A -->|"commanded action"| N
+    A -->|"position / task decisions"| W
+```
+
+The separation matters: the commanded action is an input to the execution model, not a guarantee about the action that occurred.
+
+## 2. Joint belief update
+
+The position-aware filter represents uncertainty over:
+
+- `$x_t# Architecture and inference flow
+
+This document describes how the simulator, Bayesian filters, agents, and experiment scripts fit together. It is a guide to the current implementation, not a specification of a more general robotics system.
+
+## 1. System overview
+
+The project separates the simulated world from the observing agent's inference. The environment samples the robot's actual motion and generates observations. The agent receives the commanded action and available observations, updates its belief, and selects its next action.
+
+```mermaid
+flowchart LR
+    subgraph World["Simulated environment"]
+        W["Grid world and item state"]
+        N["Execution-noise model"]
+        P["Partial / noisy observations"]
+        T["Teammate policy"]
+        W --> N
+        N --> P
+        W --> T
+    end
+
+    subgraph Agent["Observing robot"]
+        B["Belief update"]
+        A["Agent / planner"]
+        B --> A
+    end
+
+    P --> B
+    T --> B
+    A -->|"commanded action"| N
+    A -->|"position / task decisions"| W
+```
+
+The separation matters: the commanded action is an input to the execution model, not a guarantee about the action that occurred.
+
+## 2. Joint belief update
+
+The position-aware filter represents uncertainty over:
+
+: the observing robot's true grid position;
+: the teammate's behavioural type;
 - (
 u): the observing robot's execution-noise parameter.
 
-Its belief is (b_t(x,	heta,
-u)). The update marginalizes over the unobserved executed action and previous robot position, combining:
+Its belief is `$b_t(x, \\theta, \\nu)# Architecture and inference flow
+
+This document describes how the simulator, Bayesian filters, agents, and experiment scripts fit together. It is a guide to the current implementation, not a specification of a more general robotics system.
+
+## 1. System overview
+
+The project separates the simulated world from the observing agent's inference. The environment samples the robot's actual motion and generates observations. The agent receives the commanded action and available observations, updates its belief, and selects its next action.
+
+```mermaid
+flowchart LR
+    subgraph World["Simulated environment"]
+        W["Grid world and item state"]
+        N["Execution-noise model"]
+        P["Partial / noisy observations"]
+        T["Teammate policy"]
+        W --> N
+        N --> P
+        W --> T
+    end
+
+    subgraph Agent["Observing robot"]
+        B["Belief update"]
+        A["Agent / planner"]
+        B --> A
+    end
+
+    P --> B
+    T --> B
+    A -->|"commanded action"| N
+    A -->|"position / task decisions"| W
+```
+
+The separation matters: the commanded action is an input to the execution model, not a guarantee about the action that occurred.
+
+## 2. Joint belief update
+
+The position-aware filter represents uncertainty over:
+
+- `$x_t# Architecture and inference flow
+
+This document describes how the simulator, Bayesian filters, agents, and experiment scripts fit together. It is a guide to the current implementation, not a specification of a more general robotics system.
+
+## 1. System overview
+
+The project separates the simulated world from the observing agent's inference. The environment samples the robot's actual motion and generates observations. The agent receives the commanded action and available observations, updates its belief, and selects its next action.
+
+```mermaid
+flowchart LR
+    subgraph World["Simulated environment"]
+        W["Grid world and item state"]
+        N["Execution-noise model"]
+        P["Partial / noisy observations"]
+        T["Teammate policy"]
+        W --> N
+        N --> P
+        W --> T
+    end
+
+    subgraph Agent["Observing robot"]
+        B["Belief update"]
+        A["Agent / planner"]
+        B --> A
+    end
+
+    P --> B
+    T --> B
+    A -->|"commanded action"| N
+    A -->|"position / task decisions"| W
+```
+
+The separation matters: the commanded action is an input to the execution model, not a guarantee about the action that occurred.
+
+## 2. Joint belief update
+
+The position-aware filter represents uncertainty over:
+
+: the observing robot's true grid position;
+- `$\\theta# Architecture and inference flow
+
+This document describes how the simulator, Bayesian filters, agents, and experiment scripts fit together. It is a guide to the current implementation, not a specification of a more general robotics system.
+
+## 1. System overview
+
+The project separates the simulated world from the observing agent's inference. The environment samples the robot's actual motion and generates observations. The agent receives the commanded action and available observations, updates its belief, and selects its next action.
+
+```mermaid
+flowchart LR
+    subgraph World["Simulated environment"]
+        W["Grid world and item state"]
+        N["Execution-noise model"]
+        P["Partial / noisy observations"]
+        T["Teammate policy"]
+        W --> N
+        N --> P
+        W --> T
+    end
+
+    subgraph Agent["Observing robot"]
+        B["Belief update"]
+        A["Agent / planner"]
+        B --> A
+    end
+
+    P --> B
+    T --> B
+    A -->|"commanded action"| N
+    A -->|"position / task decisions"| W
+```
+
+The separation matters: the commanded action is an input to the execution model, not a guarantee about the action that occurred.
+
+## 2. Joint belief update
+
+The position-aware filter represents uncertainty over:
+
+- `$x_t# Architecture and inference flow
+
+This document describes how the simulator, Bayesian filters, agents, and experiment scripts fit together. It is a guide to the current implementation, not a specification of a more general robotics system.
+
+## 1. System overview
+
+The project separates the simulated world from the observing agent's inference. The environment samples the robot's actual motion and generates observations. The agent receives the commanded action and available observations, updates its belief, and selects its next action.
+
+```mermaid
+flowchart LR
+    subgraph World["Simulated environment"]
+        W["Grid world and item state"]
+        N["Execution-noise model"]
+        P["Partial / noisy observations"]
+        T["Teammate policy"]
+        W --> N
+        N --> P
+        W --> T
+    end
+
+    subgraph Agent["Observing robot"]
+        B["Belief update"]
+        A["Agent / planner"]
+        B --> A
+    end
+
+    P --> B
+    T --> B
+    A -->|"commanded action"| N
+    A -->|"position / task decisions"| W
+```
+
+The separation matters: the commanded action is an input to the execution model, not a guarantee about the action that occurred.
+
+## 2. Joint belief update
+
+The position-aware filter represents uncertainty over:
+
+: the observing robot's true grid position;
+: the teammate's behavioural type;
+- (
+u): the observing robot's execution-noise parameter.
+
+. The update marginalizes over the unobserved executed action and previous robot position, combining:
 
 1. the previous joint belief;
 2. the teammate-movement likelihood under each hypothesized position and type;
