@@ -136,7 +136,7 @@ python -m pip install -r requirements.txt
 python -m pytest -v
 ```
 
-The local test suite was last reported as **91 passing tests**. The GitHub Actions badge above reports the current workflow status.
+Run `python -m pytest -v` to execute the current test suite. The GitHub Actions badge above reports the current workflow status.
 
 For environment details and reproducibility caveats, see [Reproducibility](docs/reproducibility.md).
 
