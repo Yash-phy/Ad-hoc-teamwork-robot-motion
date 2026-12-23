@@ -66,6 +66,30 @@ At $\nu=0$, type-only inference is marginally faster by 0.09 steps; performance 
 
 *The left panel shows task completion averaged over four teammate types; the right panel shows end-of-episode identification for the position-reactive follower. Error bars show approximate 95% intervals calculated as 1.96 standard errors.*
 
+### Research figure gallery
+
+The following figures provide complementary views of the main experimental results.
+
+**Task performance versus motion uncertainty**
+
+![Task performance versus slip rate](docs/figures/fig_performance_vs_slip.png)
+
+*Mean task-completion steps across teammate types as the true motion-slip parameter increases. Lower is better.*
+
+**Follower identification versus motion uncertainty**
+
+![Follower identification accuracy versus slip rate](docs/figures/fig_follower_identification_vs_slip.png)
+
+*End-of-episode teammate-type identification accuracy for the position-reactive follower.*
+
+**Posterior evolution over time**
+
+![Follower posterior probability over time](docs/figures/fig_follower_posterior_over_time.png)
+
+*Mean posterior probability assigned to the true follower type over time at true slip parameter ν = 0.3. Distinct line styles and markers distinguish the closely overlapping joint, joint_nomask, and fixed_noise methods.*
+
+All intervals in these figures are descriptive mean ± 1.96 standard errors. They are not paired-bootstrap confidence intervals. The generation script is `experiments/make_research_figures.py`.
+
 ### Robustness experiments
 
 Two additional designs test sensitivity and model misspecification:
