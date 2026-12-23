@@ -126,7 +126,10 @@ python -m experiments.run_main 100 results/step5_main.csv
 python -m experiments.analyze_step4
 python -m experiments.analyze_step5
 python -m experiments.make_figure4
+python -m experiments.make_research_figures
 ```
+
+The focused figure script writes three separate plots under `docs/figures/`: task performance versus slip rate, follower identification versus slip rate, and the time-resolved posterior on the true follower type. These use descriptive mean ± 1.96 standard-error intervals; they are not paired-bootstrap intervals.
 
 The Step 4 analysis matches paired runs by episode identity and rejects missing, duplicate, or null keys before computing paired bootstrap intervals. Step 5 matches episodes by agent, teammate, noise level, and seed, then checks shared outcome fields. Neither analysis relies on CSV row order.
 
