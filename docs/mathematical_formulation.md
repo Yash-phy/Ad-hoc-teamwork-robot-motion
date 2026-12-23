@@ -5,28 +5,27 @@ filter described in the project report.
 
 ## Belief state
 
-The latent state is the robot's true position (x), teammate type (	heta), and robot
-execution-noise parameter (
-u):
+The latent state is the robot's true position $x$, teammate type $\theta$, and robot
+execution-noise parameter $\nu$:
 
 $$
 b_t(x,\theta,\nu)
 = P(x_t=x,\theta,\nu\mid h_t),
 $$
 
-where (h_t) denotes the robot's observation-action history. The teammate type and
+where $h_t$ denotes the robot's observation-action history. The teammate type and
 noise parameter are treated as fixed during an episode.
 
 ## Motion and teammate observations
 
-Let (u_t) be the commanded robot action, (a_t) its executed action, and (o_t)
-the robot's noisy perception of that executed action. Let (x') be the next robot
+Let $u_t$ be the commanded robot action, $a_t$ its executed action, and $o_t$
+the robot's noisy perception of that executed action. Let $x'$ be the next robot
 position. The filter uses:
 
-- (P(a\mid u_t,\nu)): execution model;
-- (P(o_t\mid a,\rho)): self-perception model;
-- (P(x'\mid x,a)): robot motion transition;
-- (L_t(\theta\mid x)=P(y_{t+1}^{\mathrm{mate}}\mid x,\theta,h_t)): likelihood of
+- $P(a\mid u_t,\nu)$: execution model;
+- $P(o_t\mid a,\rho)$: self-perception model;
+- $P(x'\mid x,a)$: robot motion transition;
+- $L_t(\theta\mid x)=P(y_{t+1}^{\mathrm{mate}}\mid x,\theta,h_t)$: likelihood of
   the observed teammate movement, conditioned on the hypothesised robot position
   and teammate type.
 
@@ -48,7 +47,7 @@ the robot's true position.
 ## Item-pickup observation constraint
 
 The implementation optionally applies an additional environment-specific factor
-(M_t(x')\in\{0,1\}):
+$M_t(x')\in\{0,1\}$:
 
 $$
 \tilde b^{\,\mathrm{mask}}_{t+1}(x',\theta,\nu)
@@ -73,19 +72,19 @@ b_{t+1}(x',\theta,\nu)
 \tilde b^{\,\mathrm{mask}}_{t+1}(\bar x,\bar\theta,\bar\nu)}.
 $$
 
-When item masking is disabled, set (M_t(x')=1) for every position. If the
-normalising constant is zero, the implementation raises
-`ImpossibleObservationError` rather than silently retaining the previous belief.
+When item masking is disabled, set $M_t(x')=1$ for every position. If the
+normalising constant is zero, the implementation raises ImpossibleObservationError
+rather than silently retaining the previous belief.
 
 ## Implementation correspondence
 
-The update is implemented in `ahtnoise/inference/pos_belief.py`:
+The update is implemented in ahtnoise/inference/pos_belief.py:
 
-- `_mate_lik` computes (L_t(\theta\mid x));
-- `noise.realized_probs` and `self.O` supply the execution and perception terms;
-- `self.T` supplies the deterministic grid transition (P(x'\mid x,a));
-- `_item_mask` supplies (M_t(x'));
-- `update` accumulates the unnormalised posterior and normalises it.
+- _mate_lik computes $L_t(\theta\mid x)$;
+- noise.realized_probs and self.O supply the execution and perception terms;
+- self.T supplies the deterministic grid transition $P(x'\mid x,a)$;
+- _item_mask supplies $M_t(x')$;
+- update accumulates the unnormalised posterior and normalises it.
 
 The filter is exact for the finite model represented by these factors and the
 assumptions above; this does not imply that the model captures real robot dynamics.
