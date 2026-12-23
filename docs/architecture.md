@@ -81,18 +81,18 @@ The **joint_nomask** agent disables this constraint, allowing its effect to be s
 
 | Component | Main files | Responsibility |
 |---|---|---|
-| Environment | \`ahtnoise/env/gridworld.py\` | Grid, robot and item state, transitions |
-| Execution noise | \`ahtnoise/env/noise.py\` | Stochastic command-to-execution model |
-| Partial observations | \`ahtnoise/env/partial.py\` | Noisy / partial observation support |
-| Teammate policies | \`ahtnoise/teammates/library.py\` | Hand-coded teammate behaviour types |
-| Type-only inference | \`ahtnoise/inference/belief.py\` | Belief over teammate type without joint position tracking |
-| Position-aware inference | \`ahtnoise/inference/pos_belief.py\` | Joint belief over position, teammate type, and execution noise |
-| Agent variants | \`ahtnoise/agents/agents.py\` | Planners and comparison baselines |
-| Episode runner | \`ahtnoise/runner.py\` | Connects environment, agents, and episode outcomes |
-| Main experiments | \`experiments/run_main.py\` | Runs the principal comparison datasets |
-| Robustness experiments | \`experiments/step4_robustness.py\` | Runs sensitivity and model-misspecification designs |
-| Analysis | \`experiments/analyze_step4.py\`, \`analyze_step5.py\`, \`analyze_robustness.py\` | Validates episode identity and summarizes results |
-| Tests | \`tests/\` | Unit, boundary, inference, and experiment-analysis checks |
+| Environment | `ahtnoise/env/gridworld.py` | Grid, robot and item state, transitions |
+| Execution noise | `ahtnoise/env/noise.py` | Stochastic command-to-execution model |
+| Partial observations | `ahtnoise/env/partial.py` | Noisy / partial observation support |
+| Teammate policies | `ahtnoise/teammates/library.py` | Hand-coded teammate behaviour types |
+| Type-only inference | `ahtnoise/inference/belief.py` | Belief over teammate type without joint position tracking |
+| Position-aware inference | `ahtnoise/inference/pos_belief.py` | Joint belief over position, teammate type, and execution noise |
+| Agent variants | `ahtnoise/agents/agents.py` | Planners and comparison baselines |
+| Episode runner | `ahtnoise/runner.py` | Connects environment, agents, and episode outcomes |
+| Main experiments | `experiments/run_main.py` | Runs the principal comparison datasets |
+| Robustness experiments | `experiments/step4_robustness.py` | Runs sensitivity and model-misspecification designs |
+| Analysis | `experiments/analyze_step4.py`, `analyze_step5.py`, `analyze_robustness.py` | Validates episode identity and summarizes results |
+| Tests | `tests/` | Unit, boundary, inference, and experiment-analysis checks |
 
 ## 4. Compared agent variants
 
