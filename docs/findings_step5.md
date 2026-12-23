@@ -2,6 +2,7 @@
 
 Metric: posterior mass on the TRUE type after step t (p@t), and share of episodes where it
 ever reaches 0.9 ("identified"). Full table: results/step5_time_resolved.txt.
+At each plotted or tabulated step, the mean is computed over episodes that have a recorded posterior at that step; episodes that have already terminated do not contribute, so the sample count can decrease over time. The time-resolved means and figure intervals are descriptive, not paired-bootstrap estimates.
 Sanity check: step counts are identical to the Step 4 run (diagnostics consume no RNG).
 
 follower, nu = 0.3        p@3   p@6   p@9   identified
