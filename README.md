@@ -19,11 +19,11 @@ This project studies that ambiguity in a controlled grid world. It implements a 
 The latent belief is
 
 \[
-b_t(x,\\theta,\\nu)
-= P(x_t=x,\\theta,\\nu \\mid h_t),
+b_t(x,\theta,\nu)
+= P(x_t=x,\theta,\nu \mid h_t),
 \]
 
-where \(x\) is the robot's true position, \(\\theta\) is the teammate type, and \(\\nu\) is the robot's execution-noise parameter. The filter marginalizes over the unobserved executed action when updating this joint belief.
+where \(x\) is the robot's true position, \(\theta\) is the teammate type, and \(\nu\) is the robot's execution-noise parameter. The filter marginalizes over the unobserved executed action when updating this joint belief.
 
 ## Inference pipeline
 
@@ -52,13 +52,13 @@ The optional item-pickup observation constraint provides additional localization
 
 | Finding | Result |
 |---|---|
-| **Follower identification** | Type-only accuracy falls from **0.98** at zero slip to **0.01** at slip parameter \(\\nu=0.4\); the joint filter stays around **0.98–0.99**. |
-| **Task completion** | For \(\\nu \\geq 0.1\), the joint filter reduces mean completion time by **3.96–5.58 steps** versus type-only inference in the Step 4 main experiment. All four paired 95% bootstrap intervals exclude zero. |
-| **Stronger baseline** | Against perception-trusting dead reckoning, the reduction is **2.06–5.03 steps** at \(\\rho=0.2\), \(\\nu \\geq 0.1\). |
-| **Time-resolved evidence** | For the follower at \(\\nu=0.3\), joint-filter posterior mass on the true type rises from **0.83** at step 3 to **0.98** at step 9; type-only falls from **0.69** to **0.34**. |
+| **Follower identification** | Type-only accuracy falls from **0.98** at zero slip to **0.01** at slip parameter \(\nu=0.4\); the joint filter stays around **0.98–0.99**. |
+| **Task completion** | For \(\nu \geq 0.1\), the joint filter reduces mean completion time by **3.96–5.58 steps** versus type-only inference in the Step 4 main experiment. All four paired 95% bootstrap intervals exclude zero. |
+| **Stronger baseline** | Against perception-trusting dead reckoning, the reduction is **2.06–5.03 steps** at \(\rho=0.2\), \(\nu \geq 0.1\). |
+| **Time-resolved evidence** | For the follower at \(\nu=0.3\), joint-filter posterior mass on the true type rises from **0.83** at step 3 to **0.98** at step 9; type-only falls from **0.69** to **0.34**. |
 | **What contributes to the gain** | A fixed-noise filter remains within about **0.5 steps** of the joint filter. About **2.4 steps** of the planning gain come from simulator-specific item-pickup localization corrections. |
 
-At \(\\nu=0\), type-only inference is marginally faster by 0.09 steps; performance claims above are therefore explicitly limited to the tested nonzero-slip conditions.
+At \(\nu=0\), type-only inference is marginally faster by 0.09 steps; performance claims above are therefore explicitly limited to the tested nonzero-slip conditions.
 
 ### Main experiment figure
 
