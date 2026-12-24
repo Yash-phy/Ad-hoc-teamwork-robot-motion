@@ -182,7 +182,8 @@ The robustness analyzer validates the expected episode design and regenerates su
 | [Related-work review](docs/related_work_gap.md) | Focused, non-systematic literature comparison; novelty remains unverified |
 | [Reproducibility](docs/reproducibility.md) | Reference environment, dependencies, CI, and rerun guidance |
 | [Research refinement log](docs/research_refinement_log.md) | Post-submission methodological, implementation, and analysis refinements |
-| [Revised research report — manuscript](docs/report_v2.md) | Full revised manuscript, figures, and instructions for generating the PDF |
+| [Revised research report — PDF](docs/report_v2.pdf) | Final, formatted 13-page research report |
+| [Editable research report](docs/report_v2.md) | Markdown source for the revised report |
 | [Original project report](docs/report.pdf) | Earlier version of the project report; retained unchanged for reference |
 | [Citation metadata](CITATION.cff) | Machine-readable citation metadata for the repository |
 

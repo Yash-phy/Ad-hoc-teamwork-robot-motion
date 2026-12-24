@@ -1,7 +1,7 @@
 # Observer-Side Motion Uncertainty in Ad Hoc Teamwork: Joint Bayesian Inference of Robot Position, Teammate Type, and Execution Noise
 
 **Yash Sharma**  
-Independent research project · December 2026
+Independent research project · December, 2026
 
 ---
 
@@ -360,24 +360,3 @@ The principal conclusion is therefore empirical and bounded: **in this simulated
 [9] S. Nikolaidis, Y. X. Zhu, D. Hsu, and S. Srinivasa. *Human-Robot Mutual Adaptation in Shared Autonomy*. In **Proceedings of the ACM/IEEE International Conference on Human-Robot Interaction (HRI)**, pp. 294–302, 2017. https://doi.org/10.1145/2909824.3020252
 
 [10] E. Verhees, S. van der Vorst, J. Elfring, M. Reniers, R. van de Molengraft, and E. Torta. *Predicting and Sharing of Multi-Human Intentions in Multi-Robot Systems: A Bayesian Approach*. **International Journal of Social Robotics**, 18, article 43, 2026. https://doi.org/10.1007/s12369-026-01382-2
-
-## Report status and provenance
-
-This manuscript is the revised research report based on the repository's post-submission refinements and recorded experiment outputs. The original `docs/report.pdf` is retained unchanged. Step 3, Step 4, Step 5, sensitivity, and misspecification results are distinct analyses and are identified separately in the text. The related-work review is focused rather than systematic and does not support a novelty or priority claim.
-
-Bibliographic metadata has been checked against publisher, proceedings, and author-hosted records where available. References [3] and [7] are cited as arXiv manuscripts. The numerical results are transcribed from the repository's verified analyses; if underlying CSV files are regenerated, all reported numbers and figures should be revalidated before publication.
-
-### Building the PDF
-
-The Markdown manuscript is the editable source. From the repository root, install Pandoc and a LaTeX distribution (for example, MacTeX on macOS), then run:
-
-```bash
-pandoc docs/report_v2.md \\
-  --from markdown+tex_math_dollars \\
-  --pdf-engine=xelatex \\
-  --resource-path=docs \\
-  --toc \\
-  -o docs/report_v2.pdf
-```
-
-The command resolves the figures relative to `docs/` and preserves mathematical notation. Review the generated PDF for page breaks, figure placement, and table layout before committing it. The original `docs/report.pdf` should remain unchanged.
