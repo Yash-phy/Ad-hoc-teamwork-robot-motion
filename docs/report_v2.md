@@ -325,7 +325,7 @@ The principal conclusion is therefore empirical and bounded: **in this simulated
 
 ## References
 
-[1] E. Mirsky, R. K too, A. K. D. et al. *A Survey of Ad Hoc Teamwork Research*. arXiv:2202.10450, 2022. https://arxiv.org/abs/2202.10450
+[1] R. Mirsky, I. Carlucho, A. Rahman, E. Fosong, W. Macke, M. Sridharan, P. Stone, and S. V. Albrecht. *A Survey of Ad Hoc Teamwork Research*. In: **Multi-Agent Systems. EUMAS 2022**, Lecture Notes in Computer Science, vol. 13442, pp. 275–293. Springer, 2022. https://doi.org/10.1007/978-3-031-20614-6_16
 
 [2] S. Barrett, P. Stone, S. Kraus, and A. Rosenfeld. *Making Friends on the Fly: Cooperating with New Teammates*. Artificial Intelligence, 2016. https://www.cs.utexas.edu/~pstone/Papers/bib2html/b2hd-AIJ16-Barrett.html
 
