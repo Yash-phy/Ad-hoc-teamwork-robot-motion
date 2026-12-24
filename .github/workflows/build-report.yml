@@ -1,0 +1,46 @@
+name: Build research report PDF
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/report_v2.md"
+      - "docs/figures/**"
+      - ".github/workflows/build-report.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-pdf:
+    name: Build and commit Report V2 PDF
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Build PDF with Pandoc and XeLaTeX
+        uses: docker://pandoc/latex:3.6
+        with:
+          args: >-
+            docs/report_v2.md
+            --from markdown+tex_math_dollars
+            --pdf-engine=xelatex
+            --resource-path=docs
+            --toc
+            -o docs/report_v2.pdf
+
+      - name: Commit generated PDF
+        run: |
+          if git diff --quiet -- docs/report_v2.pdf; then
+            echo "Report PDF is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/report_v2.pdf
+          git commit -m "Build revised research report PDF"
+          git push
