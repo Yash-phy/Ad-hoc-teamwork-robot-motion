@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software or its results in academic work, please cite the repository and describe the version or commit you used."
+title: "ahtnoise: Disambiguating Teammate Behaviour and Robot Motion Error in Ad Hoc Teamwork"
+authors:
+  - family-names: Sharma
+    given-names: Yash
+type: software
+date-released: "2026-12-24"
+url: "https://github.com/Yash-phy/Ad-hoc-teamwork-robot-motion"
+license: MIT
+keywords:
+  - ad hoc teamwork
+  - Bayesian inference
+  - robot localization
+  - motion uncertainty
+  - teammate modelling
+abstract: >-
+  A simulation study of how uncertainty in an observing robot's own motion
+  execution and self-perception affects inference about a position-reactive
+  teammate. The repository includes a finite Bayesian filter, controlled
+  experiments, recorded results, automated tests, and reproducibility
+  documentation.
