@@ -325,30 +325,28 @@ The principal conclusion is therefore empirical and bounded: **in this simulated
 
 ## References
 
-[1] R. Mirsky, I. Carlucho, A. Rahman, E. Fosong, W. Macke, M. Sridharan, P. Stone, and S. V. Albrecht. *A Survey of Ad Hoc Teamwork Research*. In: **Multi-Agent Systems. EUMAS 2022**, Lecture Notes in Computer Science, vol. 13442, pp. 275–293. Springer, 2022. https://doi.org/10.1007/978-3-031-20614-6_16
+[1] R. Mirsky, I. Carlucho, A. Rahman, E. Fosong, W. Macke, M. Sridharan, P. Stone, and S. V. Albrecht. *A Survey of Ad Hoc Teamwork Research*. In D. Baumeister and J. Rothe (eds.), **Multi-Agent Systems. EUMAS 2022**, Lecture Notes in Computer Science, vol. 13442, pp. 275–293. Springer, 2022. https://doi.org/10.1007/978-3-031-20614-6_16
 
-[2] S. Barrett, P. Stone, S. Kraus, and A. Rosenfeld. *Making Friends on the Fly: Cooperating with New Teammates*. Artificial Intelligence, 2016. https://www.cs.utexas.edu/~pstone/Papers/bib2html/b2hd-AIJ16-Barrett.html
+[2] S. Barrett, A. Rosenfeld, S. Kraus, and P. Stone. *Making Friends on the Fly: Cooperating with New Teammates*. **Artificial Intelligence**, 242, pp. 132–171, 2017. https://doi.org/10.1016/j.artint.2016.10.005
 
-[3] M. Ribeiro et al. *Assisting Unknown Teammates in Unknown Tasks: Ad Hoc Teamwork under Partial Observability*. AAMAS, 2022. https://arxiv.org/abs/2201.03538
+[3] J. G. Ribeiro, C. Martinho, A. Sardinha, and F. S. Melo. *Assisting Unknown Teammates in Unknown Tasks: Ad Hoc Teamwork under Partial Observability*. arXiv:2201.03538, 2022. https://arxiv.org/abs/2201.03538
 
-[4] M. Ribeiro et al. *Making Friends in the Dark: Ad Hoc Teamwork Under Partial Observability*. ECAI, 2023. https://doi.org/10.3233/FAIA230486
+[4] J. G. Ribeiro, C. Martinho, A. Sardinha, and F. S. Melo. *Making Friends in the Dark: Ad Hoc Teamwork Under Partial Observability*. In **ECAI 2023**, Frontiers in Artificial Intelligence and Applications, 2023. https://doi.org/10.3233/FAIA230486
 
-[5] O. Gmytrasiewicz and P. Doshi. *A Framework for Sequential Planning in Multi-Agent Settings*. Journal of Artificial Intelligence Research, 24, 2005. https://www.cs.cmu.edu/afs/cs.cmu.edu/project/jair/pub/volume24/gmytrasiewicz05a.pdf
+[5] P. J. Gmytrasiewicz and P. Doshi. *A Framework for Sequential Planning in Multi-Agent Settings*. **Journal of Artificial Intelligence Research**, 24, pp. 49–79, 2005. https://doi.org/10.1613/jair.1579
 
-[6] P. Doshi and P. Gmytrasiewicz. *A Particle Filtering Based Approach to Approximating Interactive POMDPs*. AAAI, 2005. https://aaai.org/papers/00969-aaai05-153-a-particle-filtering-based-approach-to-approximating-interactive-pomdps/
+[6] P. Doshi and P. J. Gmytrasiewicz. *A Particle Filtering Based Approach to Approximating Interactive POMDPs*. In **Proceedings of the 20th National Conference on Artificial Intelligence (AAAI-05)**, 2005. https://aaai.org/papers/00969-aaai05-153-a-particle-filtering-based-approach-to-approximating-interactive-pomdps/
 
-[7] Y. Jin et al. *Decentralized Inference via Capability Type Structures in Cooperative Multi-Agent Systems*. arXiv:2304.13957, 2023. https://arxiv.org/abs/2304.13957
+[7] C. Jin, Z.-W. Hong, F. Arthaud, I. Orzech, and M. Rinard. *Decentralized Inference via Capability Type Structures in Cooperative Multi-Agent Systems*. arXiv:2304.13957, 2023. https://arxiv.org/abs/2304.13957
 
-[8] R. Ramakrishnan et al. *A Bayesian Approach to Identifying Representational Errors*. arXiv:2103.15171, 2021. https://arxiv.org/abs/2103.15171
+[8] R. Ramakrishnan, V. Unhelkar, E. Kamar, and J. Shah. *A Bayesian Approach to Identifying Representational Errors*. arXiv:2103.15171, 2021. https://arxiv.org/abs/2103.15171
 
-[9] S. Nikolaidis, J. Zhu, D. Hsu, and S. Srinivasa. *Human-Robot Mutual Adaptation in Shared Autonomy*. HRI, 2017. https://arxiv.org/abs/1701.07851
+[9] S. Nikolaidis, Y. X. Zhu, D. Hsu, and S. Srinivasa. *Human-Robot Mutual Adaptation in Shared Autonomy*. In **Proceedings of the ACM/IEEE International Conference on Human-Robot Interaction (HRI)**, pp. 294–302, 2017. https://doi.org/10.1145/2909824.3020252
 
-[10] M. Verhees et al. *Predicting and Sharing of Multi-Human Intentions in Multi-Robot Systems: A Bayesian Approach*. International Journal of Social Robotics, published 4 March 2026. https://doi.org/10.1007/s12369-026-01382-2
-
----
+[10] E. Verhees, S. van der Vorst, J. Elfring, M. Reniers, R. van de Molengraft, and E. Torta. *Predicting and Sharing of Multi-Human Intentions in Multi-Robot Systems: A Bayesian Approach*. **International Journal of Social Robotics**, 18, article 43, 2026. https://doi.org/10.1007/s12369-026-01382-2
 
 ## Report status and provenance
 
-This is a revised manuscript based on the repository's post-submission research refinements and recorded experiment outputs. The original `docs/report.pdf` is retained unchanged. Step 3, Step 4, Step 5, sensitivity, and misspecification results are distinct analyses and are identified separately in the text. The related-work review is preliminary and does not support a novelty or priority claim.
+This manuscript is the revised research report based on the repository's post-submission refinements and recorded experiment outputs. The original `docs/report.pdf` is retained unchanged. Step 3, Step 4, Step 5, sensitivity, and misspecification results are distinct analyses and are identified separately in the text. The related-work review is focused rather than systematic and does not support a novelty or priority claim.
 
-Before producing the final typeset PDF, bibliographic metadata—particularly complete author lists, volume/issue/page details, and exact conference proceedings information—should be checked against publisher or proceedings records. The numerical results and analysis qualifications should be rechecked against the current committed CSV files if those files are regenerated.
+Bibliographic metadata has been checked against publisher, proceedings, and author-hosted records where available. References [3] and [7] are cited as arXiv manuscripts. The numerical results are transcribed from the repository's verified analyses; if underlying CSV files are regenerated, all reported numbers and figures should be revalidated before publication.
