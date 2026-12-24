@@ -182,12 +182,17 @@ The robustness analyzer validates the expected episode design and regenerates su
 | [Related-work review](docs/related_work_gap.md) | Focused, non-systematic literature comparison; novelty remains unverified |
 | [Reproducibility](docs/reproducibility.md) | Reference environment, dependencies, CI, and rerun guidance |
 | [Research refinement log](docs/research_refinement_log.md) | Post-submission methodological, implementation, and analysis refinements |
-| [Revised research report — manuscript](docs/report_v2.md) | Full revised manuscript covering formulation, experiments, results, and limitations |
+| [Revised research report — manuscript](docs/report_v2.md) | Full revised manuscript, figures, and instructions for generating the PDF |
 | [Original project report](docs/report.pdf) | Earlier version of the project report; retained unchanged for reference |
+| [Citation metadata](CITATION.cff) | Machine-readable citation metadata for the repository |
 
 ## Limitations
 
 The study uses one 7 × 7 grid world, hand-coded stochastic teammates, and a hand-written planner. It does not include learned teammate models, continuous robot dynamics, physical-robot experiments, or human teammates. The teammate library is limited, and some types (notably nearest and splitter) remain confusable. The item-pickup localization factor is specific to this simulator. The literature review is targeted rather than systematic, so the novelty of the research question has not been established.
+
+## Citing this project
+
+The repository includes [`CITATION.cff`](CITATION.cff) with machine-readable citation metadata. If you use the implementation or results, cite the repository and identify the commit or release used.
 
 ## Author
 
