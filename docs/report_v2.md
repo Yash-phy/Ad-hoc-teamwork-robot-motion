@@ -213,6 +213,10 @@ This contrast is consistent with the proposed ambiguity. When the robot's own po
 
 The result is specific to the follower and the tested environment. It should not be generalized to every teammate type. Random behaviour is comparatively easy to identify in this library, while nearest and splitter remain confusable even in low-noise conditions.
 
+![Follower identification accuracy versus motion slip](figures/fig_follower_identification_vs_slip.png)
+
+*Figure 1. End-of-episode follower identification accuracy as the true slip parameter increases.*
+
 ### 6.2 Task completion
 
 In the Step 4 main experiment, for each tested nonzero slip setting (\(\nu\geq0.1\)), the joint filter reduces mean completion time by 3.96–5.58 steps relative to `type_only`. All four paired 95% bootstrap intervals for these comparisons exclude zero.
@@ -220,6 +224,14 @@ In the Step 4 main experiment, for each tested nonzero slip setting (\(\nu\geq0.
 Against the stronger `percep_trust` baseline, the joint filter reduces mean completion time by 2.06–5.03 steps at \(\rho=0.2\) for \(\nu\geq0.1\); the corresponding paired intervals exclude zero. At \(\nu=0\), `type_only` is marginally faster by approximately 0.09 steps. Thus the performance statement is limited to the tested nonzero-slip conditions rather than presented as an unconditional advantage.
 
 The main result figure reports mean completion steps across the four teammate types and follower identification separately. Its error bars are approximate 95% intervals calculated as 1.96 standard errors. These descriptive intervals are distinct from the paired-bootstrap intervals used for between-agent differences.
+
+![Task performance versus motion slip](figures/fig_performance_vs_slip.png)
+
+*Figure 2. Mean task-completion steps across teammate types as motion slip increases; lower is better.*
+
+![Step 4 performance and follower identification](figures/fig_step4_performance_and_identification.png)
+
+*Figure 3. Main Step 4 performance and follower-identification comparison. Error bars are approximate 95% intervals based on 1.96 standard errors.*
 
 ### 6.3 Decomposing the planning gain
 
@@ -258,6 +270,10 @@ For the follower at true \(\nu=0.3\), the mean posterior mass assigned to the tr
 The joint filter's posterior becomes more concentrated on the true follower type as evidence accumulates. In contrast, the type-only and perception-trusting methods assign progressively less mass to the true type in this condition. This illustrates how motion and self-perception errors can accumulate into misleading teammate evidence.
 
 The table's denominator varies with time because terminated episodes no longer contribute. The values are therefore descriptive time-indexed averages, not estimates over an identical fixed cohort at every step. The `identified` column is the share of episodes in which the posterior on the true type reaches 0.9 at least once; it is not the same metric as end-of-episode MAP accuracy.
+
+![Time-resolved posterior probability](figures/fig_follower_posterior_over_time.png)
+
+*Figure 4. Mean posterior probability assigned to the true follower type over time at true slip parameter 0.3. Curves for the three position-aware variants overlap closely in later steps.*
 
 For the splitter, all agents achieve only about 0.83–0.89 posterior mass at step 9 in the reported settings, including at zero slip. This confusion is associated with the similarity of the hand-coded nearest and splitter policies, not evidence that motion uncertainty uniquely causes the problem. The random type is comparatively easy to identify.
 
@@ -350,3 +366,18 @@ The principal conclusion is therefore empirical and bounded: **in this simulated
 This manuscript is the revised research report based on the repository's post-submission refinements and recorded experiment outputs. The original `docs/report.pdf` is retained unchanged. Step 3, Step 4, Step 5, sensitivity, and misspecification results are distinct analyses and are identified separately in the text. The related-work review is focused rather than systematic and does not support a novelty or priority claim.
 
 Bibliographic metadata has been checked against publisher, proceedings, and author-hosted records where available. References [3] and [7] are cited as arXiv manuscripts. The numerical results are transcribed from the repository's verified analyses; if underlying CSV files are regenerated, all reported numbers and figures should be revalidated before publication.
+
+### Building the PDF
+
+The Markdown manuscript is the editable source. From the repository root, install Pandoc and a LaTeX distribution (for example, MacTeX on macOS), then run:
+
+```bash
+pandoc docs/report_v2.md \\
+  --from markdown+tex_math_dollars \\
+  --pdf-engine=xelatex \\
+  --resource-path=docs \\
+  --toc \\
+  -o docs/report_v2.pdf
+```
+
+The command resolves the figures relative to `docs/` and preserves mathematical notation. Review the generated PDF for page breaks, figure placement, and table layout before committing it. The original `docs/report.pdf` should remain unchanged.
